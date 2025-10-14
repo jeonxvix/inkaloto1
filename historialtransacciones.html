@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/ClientSide/html.html to edit this template
+-->
+<html>
+    <head>
+        <title>TODO supply a title</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+               <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+        <link href="css/style.css" rel="stylesheet" type="text/css"/>
+    </head>
+<body>
+
+  <!-- Barra superior -->
+ <header class="topbar">
+  <div class="container nav-slim">
+    <a href="index.html" class="brand">INKALOTO</a>
+
+    <div class="nav-slim-right">
+       <!-- Botón de notificaciones -->
+        <a href="notificaciones.html" class="notif-icon" title="Notificaciones">
+          🔔
+          <span id="notifCount" class="notif-badge">0</span>
+        </a> 
+      <a href="cargarsaldo.html" class="btn btn-dark pill">+ Cargar saldo</a>
+
+      <span class="balance-mini">S/ <strong id="saldoActual">30.00</strong></span>
+
+        <div class="select user-select">
+          <select id="userMenu">
+            <option selected>Usuario</option>
+            <option value="micuenta.html">Mi cuenta</option>
+            <option value="historialtransacciones.html">Movimientos</option>
+            <option value="historialjugada.html">Historial de jugadas</option>
+            <option value="historialpremios.html">Premios</option>
+            <option value="notificaciones.html">Notificaciones</option>
+            <!-- Enlaza directo a la sección de retiro en Mi cuenta -->
+            <option value="micuenta.html#bloque-retiro">Retirar premios</option>
+            <option value="logout.html">Cerrar sesión</option>
+          </select>
+        </div>
+    </div>
+  </div>
+</header>
+
+  <!-- Contenido -->
+  <main class="panel">
+    <div class="panel-inner">
+      <h1>Historial <span class="accent">de transacciones</span></h1>
+      <p class="hint">Aquí puedes consultar todas las recargas, retiros, premios y ajustes de saldo.</p>
+
+      <!-- Filtros -->
+      <form class="form" id="formFiltros" onsubmit="return false">
+        <div class="grid g-2">
+          <div class="field">
+            <label for="fTipo">Tipo de movimiento</label>
+            <div class="select">
+              <select id="fTipo">
+                <option value="todos">Todos</option>
+                <option value="recarga">Recarga</option>
+                <option value="retiro">Retiro</option>
+                <option value="premio">Premio</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fBuscar">Buscar</label>
+            <input type="text" id="fBuscar" placeholder="Ej: código, método, etc.">
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button id="btnFiltrar" class="btn btn-dark">Aplicar filtros</button>
+          <button id="btnLimpiar" class="btn btn-dark" type="button">Limpiar</button>
+          <button id="btnExportarPDF" class="btn btn-gold">📄 Exportar en PDF</button>
+        </div>
+      </form>
+
+      <!-- Totales -->
+      <section class="resumenSaldo" style="margin-top:12px">
+        <div class="grid g-2">
+          <div class="field">
+            <label>Total ingresos</label>
+            <input id="totalIngresos" type="text" value="S/ 0.00" disabled>
+          </div>
+          <div class="field">
+            <label>Total egresos</label>
+            <input id="totalEgresos" type="text" value="S/ 0.00" disabled>
+          </div>
+        </div>
+      </section>
+
+      <!-- Listado -->
+      <section style="margin-top:18px">
+        <h2 style="margin-bottom:10px">Movimientos recientes</h2>
+        <div id="listaMovs" class="tickets-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    © 2025 INKALOTO — Historial de transacciones.
+  </footer>
+
+  <!-- Script -->
+  <script>
+      
+          document.getElementById('userMenu')?.addEventListener('change', e=>{
+      const url = e.target.value;
+      if (!url || !url.endsWith('.html') && !url.includes('.html#')) return;
+      location.href = url;
+    });
+    
+    // Si viene con #bloque-retiro, abre la sección y hace scroll suave
+    (function(){
+      if (location.hash === '#bloque-retiro') {
+        const item = document.getElementById('bloque-retiro');
+        if (item) {
+          item.classList.add('open'); // tu acordeón usa la clase "open"
+          // si tienes botón .acc-btn, podrías simular click:
+          // item.querySelector('.acc-btn')?.click();
+          setTimeout(()=> item.scrollIntoView({behavior:'smooth', block:'start'}), 50);
+        }
+      }
+    })();
+
+    /* ==== Utils ==== */
+    const toNum = v => Number.parseFloat(String(v).replace(',','.')) || 0;
+    const fix2  = n => Number(n).toFixed(2);
+
+    /* ==== LocalStorage Keys ==== */
+    const LS_SALDO    = 'inkaloto_saldo';
+    const LS_RECARGAS = 'inkaloto_recargas';
+    const LS_RETIROS  = 'inkaloto_retiros';
+    const LS_PREMIOS  = 'inkaloto_premios'; // opcional si más adelante se añaden premios
+
+    /* ==== Refs ==== */
+    const saldoTop = document.getElementById('saldoActual');
+    const userMenu = document.getElementById('userMenu');
+    const listaMovs = document.getElementById('listaMovs');
+    const totalIn  = document.getElementById('totalIngresos');
+    const totalOut = document.getElementById('totalEgresos');
+    const fTipo    = document.getElementById('fTipo');
+    const fBuscar  = document.getElementById('fBuscar');
+    const btnFiltrar = document.getElementById('btnFiltrar');
+    const btnLimpiar = document.getElementById('btnLimpiar');
+
+    let DATA = [];
+
+    /* ==== Cargar datasets ==== */
+    function loadArr(key){ return JSON.parse(localStorage.getItem(key) || '[]'); }
+
+    function loadAllMovimientos(){
+      const recs = loadArr(LS_RECARGAS).map(r => ({
+        tipo:'recarga',
+        codigo:r.codigo,
+        metodo:r.metodoLabel || 'Recarga',
+        monto:toNum(r.total) || toNum(r.monto),
+        detalle:`Recarga vía ${r.metodoLabel}`,
+        fecha:r.fecha
+      }));
+
+      const rets = loadArr(LS_RETIROS).map(r => ({
+        tipo:'retiro',
+        codigo:r.codigo,
+        metodo:r.metodoLabel || 'Retiro',
+        monto:-(toNum(r.monto)),
+        detalle:`Retiro hacia ${r.metodoLabel}`,
+        fecha:r.fecha
+      }));
+
+      // futuros: premios automáticos
+      const prems = []; // opcional
+
+      DATA = [...recs, ...rets, ...prems].sort((a,b)=>new Date(b.fecha)-new Date(a.fecha));
+    }
+
+    /* ==== Render ==== */
+    function renderMovs(){
+      const tipo = fTipo.value;
+      const q = (fBuscar.value || '').toLowerCase().trim();
+
+      const filtro = DATA.filter(m=>{
+        if (tipo !== 'todos' && m.tipo !== tipo) return false;
+        if (q){
+          const txt = `${m.codigo} ${m.metodo} ${m.detalle}`.toLowerCase();
+          if (!txt.includes(q)) return false;
+        }
+        return true;
+      });
+
+      // Render lista
+      listaMovs.innerHTML = filtro.map(mov=>{
+        const color = mov.monto >= 0 ? '#28c76f' : '#ff3e3e';
+        const signo = mov.monto >= 0 ? '+' : '-';
+        const absMonto = fix2(Math.abs(mov.monto));
+        return `
+          <div class="ticket">
+            <strong>${mov.codigo}</strong> · <em>${mov.metodo}</em><br>
+            ${mov.detalle}<br>
+            <span style="color:${color}; font-weight:700">${signo}S/ ${absMonto}</span><br>
+            <small>${mov.fecha}</small>
+          </div>
+        `;
+      }).join('') || `<p class="hint">No hay movimientos registrados.</p>`;
+
+      // Totales
+      const totalInVal  = filtro.filter(x=>x.monto>0).reduce((a,b)=>a+b.monto,0);
+      const totalOutVal = filtro.filter(x=>x.monto<0).reduce((a,b)=>a+b.monto,0);
+      totalIn.value  = `S/ ${fix2(totalInVal)}`;
+      totalOut.value = `S/ ${fix2(Math.abs(totalOutVal))}`;
+    }
+
+    /* ==== Init ==== */
+    (function init(){
+      const s = toNum(localStorage.getItem(LS_SALDO));
+      if (!isNaN(s)) saldoTop.textContent = fix2(s);
+      loadAllMovimientos();
+      renderMovs();
+    })();
+
+    /* ==== Listeners ==== */
+    btnFiltrar.addEventListener('click', renderMovs);
+    btnLimpiar.addEventListener('click', ()=>{
+      fTipo.value='todos';
+      fBuscar.value='';
+      renderMovs();
+    });
+    userMenu?.addEventListener('change', e=>{
+      const url = e.target.value; if(url && url.endsWith('.html')) location.href = url;
+    });
+    
+    document.getElementById('btnExportarPDF')?.addEventListener('click', ()=>{
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  // Encabezado
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(16);
+  doc.text('INKALOTO - Historial de Transacciones', 14, 20);
+  doc.setFontSize(10);
+  doc.setTextColor(100);
+  doc.text('Fecha de generación: ' + new Date().toLocaleString(), 14, 27);
+
+  // Línea separadora
+  doc.setDrawColor(255,184,0);
+  doc.line(14, 30, 195, 30);
+
+  // Datos
+  const lista = document.querySelectorAll('#listaMovs .ticket');
+  if(lista.length === 0){
+    doc.text('No hay transacciones registradas en el historial.', 14, 40);
+  } else {
+    let y = 40;
+    lista.forEach((el, i)=>{
+      const texto = el.textContent.trim().replace(/\s+/g, ' ');
+      doc.setFont('helvetica','normal');
+      doc.setTextColor(30);
+      doc.text(`${i+1}. ${texto}`, 14, y, {maxWidth:180});
+      y += 8;
+      if(y > 270){  // salto de página
+        doc.addPage();
+        y = 20;
+      }
+    });
+  }
+
+  // Guardar archivo
+  doc.save('Historial_Transacciones_Inkaloto.pdf');
+});
+  </script>
+</html>

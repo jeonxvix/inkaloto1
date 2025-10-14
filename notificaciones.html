@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/ClientSide/html.html to edit this template
+-->
+<html>
+    <head>
+        <title>TODO supply a title</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="css/style.css" rel="stylesheet" type="text/css"/>
+    </head>
+<body>
+
+  <!-- Barra superior -->
+ <header class="topbar">
+  <div class="container nav-slim">
+    <a href="index.html" class="brand">INKALOTO</a>
+
+    <div class="nav-slim-right">
+       <!-- Botón de notificaciones -->
+        <a href="notificaciones.html" class="notif-icon" title="Notificaciones">
+          🔔
+          <span id="notifCount" class="notif-badge">0</span>
+        </a> 
+      <a href="cargarsaldo.html" class="btn btn-dark pill">+ Cargar saldo</a>
+
+      <span class="balance-mini">S/ <strong id="saldoActual">30.00</strong></span>
+
+        <div class="select user-select">
+          <select id="userMenu">
+            <option selected>Usuario</option>
+            <option value="micuenta.html">Mi cuenta</option>
+            <option value="historialtransacciones.html">Movimientos</option>
+            <option value="historialjugada.html">Historial de jugadas</option>
+            <option value="historialpremios.html">Premios</option>
+            <option value="notificaciones.html">Notificaciones</option>
+            <!-- Enlaza directo a la sección de retiro en Mi cuenta -->
+            <option value="micuenta.html#bloque-retiro">Retirar premios</option>
+            <option value="logout.html">Cerrar sesión</option>
+          </select>
+        </div>
+    </div>
+  </div>
+</header>
+
+  <!-- Contenido -->
+  <main class="panel">
+    <div class="panel-inner">
+      <h1>Centro de <span class="accent">notificaciones</span></h1>
+      <p class="hint">Aquí verás todas tus alertas sobre premios, sorteos y resultados recientes.</p>
+
+      <!-- Acciones -->
+      <div class="actions-row" style="margin-bottom:14px">
+        <button class="btn btn-dark" id="btnMarcarLeido">Marcar todo como leído</button>
+        <button class="btn btn-dark" id="btnBorrar">Borrar notificaciones</button>
+      </div>
+
+      <!-- Listado -->
+      <section>
+        <div id="listaNotifs" class="tickets-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">© 2025 INKALOTO — Centro de notificaciones.</footer>
+
+  <!-- Script -->
+  <script>
+      
+          document.getElementById('userMenu')?.addEventListener('change', e=>{
+      const url = e.target.value;
+      if (!url || !url.endsWith('.html') && !url.includes('.html#')) return;
+      location.href = url;
+    });
+    
+    // Si viene con #bloque-retiro, abre la sección y hace scroll suave
+    (function(){
+      if (location.hash === '#bloque-retiro') {
+        const item = document.getElementById('bloque-retiro');
+        if (item) {
+          item.classList.add('open'); // tu acordeón usa la clase "open"
+          // si tienes botón .acc-btn, podrías simular click:
+          // item.querySelector('.acc-btn')?.click();
+          setTimeout(()=> item.scrollIntoView({behavior:'smooth', block:'start'}), 50);
+        }
+      }
+    })();
+
+    /* ===== Utils ===== */
+    const toNum = v => Number.parseFloat(String(v).replace(',', '.')) || 0;
+    const fix2  = n => Number(n).toFixed(2);
+
+    /* ===== Keys ===== */
+    const LS_SALDO  = 'inkaloto_saldo';
+    const LS_HIST   = 'inkaloto_historial_jugadas';
+    const LS_NOTIFS = 'inkaloto_notificaciones';
+
+    /* ===== Refs ===== */
+    const saldoTop = document.getElementById('saldoActual');
+    const lista = document.getElementById('listaNotifs');
+    const btnMarcar = document.getElementById('btnMarcarLeido');
+    const btnBorrar = document.getElementById('btnBorrar');
+    const badge = document.getElementById('notifCount');
+
+    /* ===== Helpers ===== */
+    const getSaldo = ()=> toNum(localStorage.getItem(LS_SALDO)) || 0;
+    const setSaldo = n=>{
+      const v = fix2(n);
+      saldoTop.textContent = v;
+      localStorage.setItem(LS_SALDO, v);
+    };
+    const getHist = ()=> JSON.parse(localStorage.getItem(LS_HIST) || '[]');
+    const getNotifs = ()=> JSON.parse(localStorage.getItem(LS_NOTIFS) || '[]');
+    const setNotifs = arr => localStorage.setItem(LS_NOTIFS, JSON.stringify(arr));
+
+    /* ===== Crear notificaciones automáticas (RF09) ===== */
+    function generarNotificaciones(){
+      const hist = getHist();
+      let notifs = getNotifs();
+
+      hist.forEach(j=>{
+        if (j.premio > 0) {
+          const yaExiste = notifs.some(n=>n.codigo===j.codigo);
+          if (!yaExiste){
+            notifs.unshift({
+              codigo: j.codigo,
+              tipo: j.tipo,
+              premio: j.premio,
+              fecha: new Date().toLocaleString(),
+              leido: false,
+              mensaje: `🎉 ¡Ganaste S/ ${fix2(j.premio)} en ${j.tipo.toUpperCase()} (${j.codigo})!`
+            });
+          }
+        } else if (j.estado === 'Perdió') {
+          const yaExiste = notifs.some(n=>n.codigo===j.codigo);
+          if (!yaExiste){
+            notifs.unshift({
+              codigo: j.codigo,
+              tipo: j.tipo,
+              premio: 0,
+              fecha: new Date().toLocaleString(),
+              leido: false,
+              mensaje: `😔 No ganaste en ${j.tipo.toUpperCase()} (${j.codigo}). ¡Sigue intentando!`
+            });
+          }
+        }
+      });
+
+      notifs = notifs.slice(0,30);
+      setNotifs(notifs);
+      return notifs;
+    }
+
+    /* ===== Render ===== */
+    function renderNotifs(){
+      const arr = getNotifs();
+      if (!arr.length){
+        lista.innerHTML = `<p class="hint">No tienes notificaciones nuevas.</p>`;
+        actualizarBadge(0);
+        return;
+      }
+
+      lista.innerHTML = arr.map(n=>{
+        const bg = n.leido ? 'transparent' : 'rgba(255,184,0,0.08)';
+        const icon = n.premio > 0 ? '🏆' : '🎫';
+        return `
+          <div class="ticket" style="background:${bg}">
+            <strong>${icon} ${n.codigo}</strong> · ${n.tipo.toUpperCase()}<br>
+            ${n.mensaje}<br>
+            <small>${n.fecha}</small>
+          </div>
+        `;
+      }).join('');
+
+      const sinLeer = arr.filter(n=>!n.leido).length;
+      actualizarBadge(sinLeer);
+    }
+
+    /* ===== Badge ===== */
+    function actualizarBadge(num){
+      badge.textContent = num;
+      badge.style.display = num > 0 ? 'inline-block' : 'none';
+    }
+
+    /* ===== Acciones ===== */
+    btnMarcar.addEventListener('click', ()=>{
+      const arr = getNotifs().map(n=>({...n, leido:true}));
+      setNotifs(arr);
+      renderNotifs();
+    });
+
+    btnBorrar.addEventListener('click', ()=>{
+      if (confirm('¿Borrar todas las notificaciones?')){
+        localStorage.removeItem(LS_NOTIFS);
+        renderNotifs();
+      }
+    });
+
+    /* ===== Init ===== */
+    (()=>{
+      setSaldo(getSaldo());
+      generarNotificaciones();
+      renderNotifs();
+    })();
+
+    document.getElementById('userMenu')?.addEventListener('change', e=>{
+      const url = e.target.value; if(url && url.endsWith('.html')) location.href = url;
+    });
+  </script>
+
+</html>

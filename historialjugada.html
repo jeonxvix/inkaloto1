@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/ClientSide/html.html to edit this template
+-->
+<html>
+    <head>
+        <title>TODO supply a title</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+       <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+         <link href="css/style.css" rel="stylesheet" type="text/css"/>
+    </head>
+<body>
+
+  <!-- Barra superior -->
+ <header class="topbar">
+  <div class="container nav-slim">
+    <a href="index.html" class="brand">INKALOTO</a>
+
+    <div class="nav-slim-right">
+       <!-- Botón de notificaciones -->
+        <a href="notificaciones.html" class="notif-icon" title="Notificaciones">
+          🔔
+          <span id="notifCount" class="notif-badge">0</span>
+        </a> 
+      <a href="cargarsaldo.html" class="btn btn-dark pill">+ Cargar saldo</a>
+
+      <span class="balance-mini">S/ <strong id="saldoActual">30.00</strong></span>
+
+        <div class="select user-select">
+          <select id="userMenu">
+            <option selected>Usuario</option>
+            <option value="micuenta.html">Mi cuenta</option>
+            <option value="historialtransacciones.html">Movimientos</option>
+            <option value="historialjugada.html">Historial de jugadas</option>
+            <option value="historialpremios.html">Premios</option>
+            <option value="notificaciones.html">Notificaciones</option>
+            <!-- Enlaza directo a la sección de retiro en Mi cuenta -->
+            <option value="micuenta.html#bloque-retiro">Retirar premios</option>
+            <option value="logout.html">Cerrar sesión</option>
+          </select>
+        </div>
+    </div>
+  </div>
+</header>
+
+  <!-- Contenido -->
+  <main class="panel">
+    <div class="panel-inner">
+      <h1>Historial <span class="accent">de jugadas</span></h1>
+      <span class="hint">Revisa todas tus participaciones en Sorteo, Bingo y Tragamonedas.</span>
+
+      <!-- Filtros -->
+      <form class="form" id="formFiltros" onsubmit="return false" style="margin-top:10px">
+        <div class="grid g-2">
+          <div class="field">
+            <label for="fTipo">Tipo</label>
+            <div class="select">
+              <select id="fTipo">
+                <option value="todos">Todos</option>
+                <option value="sorteo">Sorteo</option>
+                <option value="bingo">Bingo</option>
+                <option value="slot">Tragamonedas</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fBuscar">Buscar (código o detalle)</label>
+            <input id="fBuscar" type="text" placeholder="Ej: INKA, Cartón, 🍒, 05 12 24...">
+          </div>
+        </div>
+
+        <div class="grid g-2">
+          <div class="field">
+            <label for="fDesde">Desde</label>
+            <input id="fDesde" type="date">
+          </div>
+          <div class="field">
+            <label for="fHasta">Hasta</label>
+            <input id="fHasta" type="date">
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button id="btnAplicar" class="btn btn-dark">Aplicar filtros</button>
+          <button id="btnLimpiar" class="btn btn-dark" type="button">Limpiar</button>
+          <button id="btnDemo" class="btn btn-gold" type="button">Cargar ejemplos</button>
+           <button id="btnExportarPDF" class="btn btn-gold">📄 Exportar en PDF</button>
+        </div>
+      </form>
+
+      <!-- Listado -->
+      <section style="margin-top:14px">
+        <div class="hist-head">
+          <span id="resumenContador">0 resultados</span>
+          <div class="select">
+            <select id="pageSize">
+              <option value="10" selected>10 por página</option>
+              <option value="20">20 por página</option>
+              <option value="50">50 por página</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="listaJugadas" class="tickets-list" style="margin-top:10px"></div>
+
+        <div class="paginacion">
+          <button id="prevPage" class="btn btn-dark" type="button">Anterior</button>
+          <span id="pageInfo" class="hint">Página 1/1</span>
+          <button id="nextPage" class="btn btn-dark" type="button">Siguiente</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">© 2025 INKALOTO — Historial de jugadas.</footer>
+
+  <!-- Script -->
+  <script>
+      
+          document.getElementById('userMenu')?.addEventListener('change', e=>{
+      const url = e.target.value;
+      if (!url || !url.endsWith('.html') && !url.includes('.html#')) return;
+      location.href = url;
+    });
+    
+    // Si viene con #bloque-retiro, abre la sección y hace scroll suave
+    (function(){
+      if (location.hash === '#bloque-retiro') {
+        const item = document.getElementById('bloque-retiro');
+        if (item) {
+          item.classList.add('open'); // tu acordeón usa la clase "open"
+          // si tienes botón .acc-btn, podrías simular click:
+          // item.querySelector('.acc-btn')?.click();
+          setTimeout(()=> item.scrollIntoView({behavior:'smooth', block:'start'}), 50);
+        }
+      }
+    })();
+
+    /* ===== Utils ===== */
+    const toNum = v => Number.parseFloat(String(v).replace(',', '.')) || 0;
+    const fix2  = n => Number(n).toFixed(2);
+
+    /* ===== Keys ===== */
+    const LS_SALDO    = 'inkaloto_saldo';
+    const LS_HIST     = 'inkaloto_historial_jugadas'; // <<— fuente principal
+
+    /* ===== Refs ===== */
+    const saldoTop    = document.getElementById('saldoActual');
+    const userMenu    = document.getElementById('userMenu');
+
+    // filtros
+    const fTipo   = document.getElementById('fTipo');
+    const fBuscar = document.getElementById('fBuscar');
+    const fDesde  = document.getElementById('fDesde');
+    const fHasta  = document.getElementById('fHasta');
+    const btnAplicar = document.getElementById('btnAplicar');
+    const btnLimpiar = document.getElementById('btnLimpiar');
+    const btnDemo    = document.getElementById('btnDemo');
+
+    // listado y paginación
+    const listaJugadas = document.getElementById('listaJugadas');
+    const resumenCont  = document.getElementById('resumenContador');
+    const pageSizeSel  = document.getElementById('pageSize');
+    const prevPageBtn  = document.getElementById('prevPage');
+    const nextPageBtn  = document.getElementById('nextPage');
+    const pageInfo     = document.getElementById('pageInfo');
+
+    /* ===== Estado ===== */
+    let DATA = [];       // todas las jugadas (desde LS)
+    let FILTRO = [];     // jugadas luego de aplicar filtros
+    let page  = 1;
+    let pageSize = 10;
+
+    /* ===== Helpers de LS ===== */
+    function getSaldo(){ return toNum(localStorage.getItem(LS_SALDO)) || toNum(saldoTop.textContent) || 0; }
+    function setSaldo(n){
+      const v = fix2(n);
+      saldoTop.textContent = v;
+      localStorage.setItem(LS_SALDO, v);
+    }
+
+    function loadHist(){
+      try { return JSON.parse(localStorage.getItem(LS_HIST) || '[]'); }
+      catch(e){ return []; }
+    }
+    function saveHist(arr){
+      localStorage.setItem(LS_HIST, JSON.stringify(arr));
+    }
+
+    /* ===== Render ===== */
+    function renderLista(){
+      // paginar FILTRO
+      const total = FILTRO.length;
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      page = Math.min(page, totalPages);
+
+      const start = (page - 1) * pageSize;
+      const end   = start + pageSize;
+
+      const slice = FILTRO.slice(start, end);
+
+      listaJugadas.innerHTML = slice.map(item => {
+        const badge = item.tipo === 'sorteo' ? 'Sorteo'
+                     : item.tipo === 'bingo' ? 'Bingo'
+                     : 'Tragamonedas';
+        const premioTxt = (item.premio && item.premio > 0) ? ` — Premio: S/ ${fix2(item.premio)}` : '';
+        const estadoTxt = item.estado ? ` — Estado: ${item.estado}` : '';
+        return `
+          <div class="ticket">
+            <strong>${item.codigo}</strong> · <em>${badge}</em><br>
+            ${item.detalle || ''}<br>
+            Fecha: ${item.fecha || '-'}${premioTxt}${estadoTxt}
+          </div>
+        `;
+      }).join('');
+
+      resumenCont.textContent = `${total} resultado${total===1?'':'s'}`;
+      pageInfo.textContent = `Página ${page}/${totalPages}`;
+
+      prevPageBtn.disabled = (page <= 1);
+      nextPageBtn.disabled = (page >= totalPages);
+    }
+
+    /* ===== Filtros ===== */
+    function applyFilters(){
+      const tipo = fTipo.value;
+      const q    = (fBuscar.value || '').toLowerCase().trim();
+      const d1   = fDesde.value ? new Date(fDesde.value+' 00:00:00').getTime() : null;
+      const d2   = fHasta.value ? new Date(fHasta.value+' 23:59:59').getTime() : null;
+
+      FILTRO = DATA.filter(it=>{
+        if (tipo !== 'todos' && it.tipo !== tipo) return false;
+
+        if (q){
+          const hay = (it.codigo||'').toLowerCase().includes(q)
+                   || (it.detalle||'').toLowerCase().includes(q);
+          if (!hay) return false;
+        }
+
+        if (d1 || d2){
+          const t = it.ts || (it.fecha ? Date.parse(it.fecha) : NaN);
+          if (!isNaN(t)){
+            if (d1 && t < d1) return false;
+            if (d2 && t > d2) return false;
+          }
+        }
+        return true;
+      });
+
+      page = 1;
+      renderLista();
+    }
+
+    /* ===== Demo data ===== */
+    function cargarDemo(){
+      const now = Date.now();
+      const demo = [
+        {tipo:'sorteo', codigo:'INKA-'+(now-1).toString().slice(-6), detalle:'Números: 03, 12, 18, 24, 37, 41', premio:0, estado:'Perdió', fecha:new Date(now-86400000).toLocaleString(), ts:now-86400000},
+        {tipo:'bingo',  codigo:'BINGO-'+(now-2).toString().slice(-6), detalle:'Cartón #27', premio:20, estado:'Ganó', fecha:new Date(now-43200000).toLocaleString(), ts:now-43200000},
+        {tipo:'slot',   codigo:'SLOT-'+(now-3).toString().slice(-6), detalle:'🍒 🍒 ⭐', premio:2, estado:'Ganó', fecha:new Date(now-21600000).toLocaleString(), ts:now-21600000},
+        {tipo:'slot',   codigo:'SLOT-'+(now-4).toString().slice(-6), detalle:'💎 🍋 🍋', premio:0, estado:'Perdió', fecha:new Date(now-10800000).toLocaleString(), ts:now-10800000},
+      ];
+      DATA = [...demo, ...DATA];
+      saveHist(DATA);
+      applyFilters();
+    }
+
+    /* ===== Init ===== */
+    (function init(){
+      // Saldo inicial
+      const s = getSaldo();
+      setSaldo(s);
+
+      // Cargar historial existente
+      DATA = loadHist();
+
+      // Si no hay nada, sugiere demo
+      if (!DATA.length){
+        // no renderiza aún, espera al botón demo
+      } else {
+        applyFilters();
+      }
+
+      // Listeners filtros
+      btnAplicar.addEventListener('click', applyFilters);
+      btnLimpiar.addEventListener('click', ()=>{
+        fTipo.value='todos'; fBuscar.value=''; fDesde.value=''; fHasta.value='';
+        applyFilters();
+      });
+      btnDemo.addEventListener('click', cargarDemo);
+
+      // Paginación
+      pageSizeSel.addEventListener('change', ()=>{
+        pageSize = parseInt(pageSizeSel.value,10) || 10;
+        page = 1; renderLista();
+      });
+      prevPageBtn.addEventListener('click', ()=>{ if(page>1){ page--; renderLista(); }});
+      nextPageBtn.addEventListener('click', ()=>{ page++; renderLista(); });
+
+      // Menú usuario
+      userMenu?.addEventListener('change', e=>{
+        const url = e.target.value; if(url && url.endsWith('.html')) location.href = url;
+      });
+    })();
+    
+    document.getElementById('btnExportarPDF')?.addEventListener('click', ()=>{
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    // Encabezado
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(16);
+    doc.text('INKALOTO - Historial de Jugadas', 14, 20);
+    doc.setFontSize(10);
+    doc.setTextColor(100);
+    doc.text('Fecha de generación: ' + new Date().toLocaleString(), 14, 27);
+
+    // Línea separadora
+    doc.setDrawColor(255,184,0);
+    doc.line(14, 30, 195, 30);
+
+    // Datos
+    const lista = document.querySelectorAll('#listaJugadas .ticket');
+    if(lista.length === 0){
+      doc.text('No hay jugadas registradas en el historial.', 14, 40);
+    } else {
+      let y = 40;
+      lista.forEach((el, i)=>{
+        const texto = el.textContent.trim().replace(/\s+/g, ' ');
+        doc.setFont('helvetica','normal');
+        doc.setTextColor(30);
+        doc.text(`${i+1}. ${texto}`, 14, y, {maxWidth:180});
+        y += 8;
+        if(y > 270){  // salto de página
+          doc.addPage();
+          y = 20;
+        }
+      });
+    }
+
+    // Guardar archivo
+    doc.save('Historial_Jugadas_Inkaloto.pdf');
+  });
+  </script>
+
+
+</body>
+</html>

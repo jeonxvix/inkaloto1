@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/ClientSide/html.html to edit this template
+-->
+<html>
+    <head>
+        <title>TODO supply a title</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="css/style.css" rel="stylesheet" type="text/css"/>
+    </head>
+<body>
+  <!-- Barra superior -->
+ <header class="topbar">
+  <div class="container nav-slim">
+    <a href="index.html" class="brand">INKALOTO</a>
+
+    <div class="nav-slim-right">
+       <!-- Botón de notificaciones -->
+        <a href="notificaciones.html" class="notif-icon" title="Notificaciones">
+          🔔
+          <span id="notifCount" class="notif-badge">0</span>
+        </a> 
+      <a href="cargarsaldo.html" class="btn btn-dark pill">+ Cargar saldo</a>
+
+      <span class="balance-mini">S/ <strong id="saldoActual">30.00</strong></span>
+
+        <div class="select user-select">
+          <select id="userMenu">
+            <option selected>Usuario</option>
+            <option value="micuenta.html">Mi cuenta</option>
+            <option value="historialtransacciones.html">Movimientos</option>
+            <option value="historialjugada.html">Historial de jugadas</option>
+            <option value="historialpremios.html">Premios</option>
+            <option value="notificaciones.html">Notificaciones</option>
+            <!-- Enlaza directo a la sección de retiro en Mi cuenta -->
+            <option value="micuenta.html#bloque-retiro">Retirar premios</option>
+            <option value="logout.html">Cerrar sesión</option>
+          </select>
+        </div>
+    </div>
+  </div>
+</header>
+
+  <!-- Panel principal -->
+  <main class="panel">
+    <div class="panel-inner">
+      <h1>Cargar <span class="accent">saldo</span></h1>
+      <p class="hint">Selecciona un método de pago, ingresa el monto y confirma la recarga.</p>
+
+      <form class="form" id="formRecarga" onsubmit="return false">
+        <div class="grid g-2">
+          <div class="field">
+            <label for="monto">Monto a recargar (S/)</label>
+            <input type="number" id="monto" min="1" step="0.01" placeholder="Ej. 20.00" required>
+          </div>
+
+          <div class="field">
+            <label for="metodo">Método de pago</label>
+            <div class="select">
+              <select id="metodo" required>
+                <option value="" disabled selected>Selecciona</option>
+                <option value="tarjeta">Tarjeta (Visa/Mastercard)</option>
+                <option value="yape">Yape / Plin</option>
+                <option value="transferencia">Transferencia bancaria</option>
+                <option value="billetera">Billetera digital</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Campos dinámicos por método -->
+        <div id="camposMetodo" class="grid g-2" style="display:none">
+          <!-- Se inyectan inputs según método -->
+        </div>
+
+        <!-- Totales -->
+        <div class="grid g-2">
+          <div class="field">
+            <label>Comisión</label>
+            <input id="comision" type="text" value="S/ 0.00" disabled>
+            <span class="hint">Se calcula según el método elegido.</span>
+          </div>
+          <div class="field">
+            <label>Total a pagar</label>
+            <input id="totalPagar" type="text" value="S/ 0.00" disabled>
+            <span class="hint">Este total se sumará a tu saldo al confirmar.</span>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn-gold-lg" id="btnPagar">Confirmar recarga</button>
+        </div>
+      </form>
+
+      <!-- Estado y comprobantes -->
+      <div class="bingo-status" id="msgRecarga"></div>
+
+      <section style="margin-top:14px">
+        <h2 class="accent" style="margin:0 0 8px">Comprobantes de recarga</h2>
+        <div id="listaRecargas" class="tickets-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    © 2025 INKALOTO — Cargar saldo.
+  </footer>
+
+  <!-- Script -->
+  <script>
+          document.getElementById('userMenu')?.addEventListener('change', e=>{
+      const url = e.target.value;
+      if (!url || !url.endsWith('.html') && !url.includes('.html#')) return;
+      location.href = url;
+    });
+    
+    // Si viene con #bloque-retiro, abre la sección y hace scroll suave
+    (function(){
+      if (location.hash === '#bloque-retiro') {
+        const item = document.getElementById('bloque-retiro');
+        if (item) {
+          item.classList.add('open'); // tu acordeón usa la clase "open"
+          // si tienes botón .acc-btn, podrías simular click:
+          // item.querySelector('.acc-btn')?.click();
+          setTimeout(()=> item.scrollIntoView({behavior:'smooth', block:'start'}), 50);
+        }
+      }
+    })();
+
+      
+    /* ===== Utils ===== */
+    const toNum = v => Number.parseFloat(String(v).replace(',', '.')) || 0;
+    const fix2  = n => Number(n).toFixed(2);
+
+    /* ===== Storage keys ===== */
+    const LS_SALDO    = 'inkaloto_saldo';
+    const LS_RECARGAS = 'inkaloto_recargas';
+
+    /* ===== Refs ===== */
+    const saldoTop   = document.getElementById('saldoActual');
+    const userMenu   = document.getElementById('userMenu');
+
+    const montoInp   = document.getElementById('monto');
+    const metodoSel  = document.getElementById('metodo');
+    const camposWrap = document.getElementById('camposMetodo');
+
+    const comisionEl = document.getElementById('comision');
+    const totalEl    = document.getElementById('totalPagar');
+    const btnPagar   = document.getElementById('btnPagar');
+    const msgRecarga = document.getElementById('msgRecarga');
+    const listaRec   = document.getElementById('listaRecargas');
+
+    /* ===== Tarifas por método =====
+       Puedes ajustar estos porcentajes:
+       - tarjeta: 1.50%
+       - yape/plin: 0.90%
+       - billetera: 1.00%
+       - transferencia: 0% (sin comisión)
+    */
+    const FEES = {
+      tarjeta: 0.015,
+      yape: 0.009,
+      billetera: 0.010,
+      transferencia: 0.0
+    };
+
+    /* ===== Saldo helpers ===== */
+    function getSaldo(){
+      return toNum(saldoTop?.textContent);
+    }
+    function setSaldo(n){
+      const v = fix2(n);
+      saldoTop.textContent = v;
+      localStorage.setItem(LS_SALDO, v);
+    }
+
+    /* ===== Recargas (persistencia) ===== */
+    function pushRecarga(item){
+      const arr = JSON.parse(localStorage.getItem(LS_RECARGAS) || '[]');
+      arr.unshift(item);
+      localStorage.setItem(LS_RECARGAS, JSON.stringify(arr));
+      renderRecargas();
+    }
+    function renderRecargas(){
+      const arr = JSON.parse(localStorage.getItem(LS_RECARGAS) || '[]');
+      listaRec.innerHTML = arr.map(r => `
+        <div class="ticket">
+          <strong>${r.codigo}</strong><br>
+          Método: ${r.metodoLabel}<br>
+          Monto: S/ ${fix2(r.monto)} — Comisión: S/ ${fix2(r.fee)}<br>
+          Total abonado: <strong>S/ ${fix2(r.total)}</strong><br>
+          Fecha: ${r.fecha}
+        </div>
+      `).join('');
+    }
+
+    /* ===== Dinámica de método ===== */
+    function renderCamposMetodo(){
+      const m = metodoSel.value;
+      camposWrap.innerHTML = '';
+      camposWrap.style.display = m ? 'grid' : 'none';
+
+      if (m === 'tarjeta'){
+        camposWrap.innerHTML = `
+          <div class="field">
+            <label>Número de tarjeta</label>
+            <input type="text" id="cardNum" placeholder="#### #### #### ####" maxlength="19">
+          </div>
+          <div class="field">
+            <label>Vencimiento (MM/AA)</label>
+            <input type="text" id="cardExp" placeholder="MM/AA" maxlength="5">
+          </div>
+          <div class="field">
+            <label>CVV</label>
+            <input type="password" id="cardCvv" placeholder="***" maxlength="4">
+          </div>
+          <div class="field">
+            <label>Nombre del titular</label>
+            <input type="text" id="cardName" placeholder="Como figura en la tarjeta">
+          </div>
+        `;
+      } else if (m === 'yape'){
+        camposWrap.innerHTML = `
+          <div class="field">
+            <label>Celular (Yape/Plin)</label>
+            <input type="tel" id="yapePhone" placeholder="9## ### ###" maxlength="9">
+          </div>
+          <div class="field">
+            <label>Referencia</label>
+            <input type="text" id="yapeRef" placeholder="Número o alias de pago">
+          </div>
+        `;
+      } else if (m === 'transferencia'){
+        camposWrap.innerHTML = `
+          <div class="field">
+            <label>Banco</label>
+            <input type="text" id="bankName" placeholder="Tu banco">
+          </div>
+          <div class="field">
+            <label>N° operación / voucher</label>
+            <input type="text" id="bankOp" placeholder="Código de operación">
+          </div>
+        `;
+      } else if (m === 'billetera'){
+        camposWrap.innerHTML = `
+          <div class="field">
+            <label>Billetera</label>
+            <input type="text" id="walName" placeholder="Nombre de la billetera">
+          </div>
+          <div class="field">
+            <label>ID de transacción</label>
+            <input type="text" id="walTx" placeholder="ID / hash">
+          </div>
+        `;
+      }
+      calcularTotales();
+    }
+
+    /* ===== Totales ===== */
+    function calcularTotales(){
+      const m = metodoSel.value;
+      const monto = Math.max(0, toNum(montoInp.value));
+      const fee = m ? (monto * (FEES[m] || 0)) : 0;
+      comisionEl.value = `S/ ${fix2(fee)}`;
+      totalEl.value    = `S/ ${fix2(monto + fee)}`;
+    }
+
+    /* ===== Pago (mock) ===== */
+    function pagar(){
+      msgRecarga.textContent = '';
+      const m = metodoSel.value;
+      const monto = Math.max(0, toNum(montoInp.value));
+      if (!monto || monto < 1){
+        msgRecarga.textContent = 'Ingresa un monto válido (mínimo S/ 1.00).';
+        return;
+      }
+      if (!m){
+        msgRecarga.textContent = 'Selecciona un método de pago.';
+        return;
+      }
+
+      // Validaciones mínimas por método (mock)
+      if (m === 'tarjeta'){
+        const n = (document.getElementById('cardNum')?.value || '').replace(/\s+/g,'');
+        const e = document.getElementById('cardExp')?.value || '';
+        const c = document.getElementById('cardCvv')?.value || '';
+        if (n.length < 13 || !e || c.length < 3){
+          msgRecarga.textContent = 'Completa los datos de la tarjeta correctamente.';
+          return;
+        }
+      }
+      if (m === 'yape'){
+        const p = document.getElementById('yapePhone')?.value || '';
+        if (p.length < 9){
+          msgRecarga.textContent = 'Ingresa un celular válido para Yape/Plin.';
+          return;
+        }
+      }
+      if (m === 'transferencia'){
+        const op = document.getElementById('bankOp')?.value || '';
+        if (op.length < 6){
+          msgRecarga.textContent = 'Ingresa un número de operación válido.';
+          return;
+        }
+      }
+      if (m === 'billetera'){
+        const tx = document.getElementById('walTx')?.value || '';
+        if (tx.length < 6){
+          msgRecarga.textContent = 'Ingresa un ID de transacción válido.';
+          return;
+        }
+      }
+
+      // Calcular fee y total
+      const fee = monto * (FEES[m] || 0);
+      const total = monto + fee;
+
+      // Actualizar saldo y persistir
+      const saldo = toNum(localStorage.getItem(LS_SALDO)) || toNum(saldoTop.textContent) || 0;
+      const nuevoSaldo = saldo + total;
+      setSaldo(nuevoSaldo);
+
+      // Comprobante
+      const codigo = 'REC-' + Date.now().toString().slice(-6);
+      const metodoLabel = (
+        m === 'tarjeta' ? 'Tarjeta' :
+        m === 'yape' ? 'Yape/Plin' :
+        m === 'transferencia' ? 'Transferencia' : 'Billetera'
+      );
+      const fecha = new Date().toLocaleString();
+
+      pushRecarga({ codigo, metodoLabel, monto, fee, total, fecha });
+
+      // Reset rápido
+      montoInp.value = '';
+      metodoSel.value = '';
+      camposWrap.innerHTML = '';
+      camposWrap.style.display = 'none';
+      calcularTotales();
+
+      msgRecarga.textContent = `✅ Recarga confirmada. Código: ${codigo}. Tu nuevo saldo es S/ ${fix2(nuevoSaldo)}.`;
+    }
+
+    /* ===== Listeners ===== */
+    // Cargar saldo y recargas al iniciar
+    (function init(){
+      const s = toNum(localStorage.getItem(LS_SALDO));
+      if (!isNaN(s) && s > 0){
+        setSaldo(s);
+      } else {
+        // si no hay saldo en LS, mantén el que esté en el HTML
+        localStorage.setItem(LS_SALDO, fix2(toNum(saldoTop.textContent) || 0));
+      }
+      renderRecargas();
+      calcularTotales();
+    })();
+
+    // Cambios
+    metodoSel.addEventListener('change', renderCamposMetodo);
+    montoInp.addEventListener('input', calcularTotales);
+    btnPagar.addEventListener('click', pagar);
+
+    // Menú usuario
+    userMenu?.addEventListener('change', e=>{
+      const url = e.target.value; if (url && url.endsWith('.html')) location.href = url;
+    });
+  </script>
+</body>
+</html>

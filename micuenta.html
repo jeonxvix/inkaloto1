@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/ClientSide/html.html to edit this template
+-->
+<html>
+    <head>
+        <title>TODO supply a title</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="css/style.css" rel="stylesheet" type="text/css"/>
+    </head>
+<body>
+
+  <!-- Barra superior -->
+ <header class="topbar">
+  <div class="container nav-slim">
+    <a href="index.html" class="brand">INKALOTO</a>
+
+    <div class="nav-slim-right">
+       <!-- Botón de notificaciones -->
+        <a href="notificaciones.html" class="notif-icon" title="Notificaciones">
+          🔔
+          <span id="notifCount" class="notif-badge">0</span>
+        </a> 
+      <a href="cargarsaldo.html" class="btn btn-dark pill">+ Cargar saldo</a>
+
+      <span class="balance-mini">S/ <strong id="saldoActual">30.00</strong></span>
+
+        <div class="select user-select">
+          <select id="userMenu">
+            <option selected>Usuario</option>
+            <option value="micuenta.html">Mi cuenta</option>
+            <option value="historialtransacciones.html">Movimientos</option>
+            <option value="historialjugada.html">Historial de jugadas</option>
+            <option value="historialpremios.html">Premios</option>
+            <option value="notificaciones.html">Notificaciones</option>
+            <!-- Enlaza directo a la sección de retiro en Mi cuenta -->
+            <option value="micuenta.html#bloque-retiro">Retirar premios</option>
+            <option value="logout.html">Cerrar sesión</option>
+          </select>
+        </div>
+    </div>
+  </div>
+</header>
+
+  <!-- Contenido -->
+  <main class="account-page">
+    <div class="container account-grid">
+      <!-- Columna izquierda: Card Mi Cuenta -->
+      <section class="account-card">
+        <header class="acc-header">
+          <h2>MI CUENTA</h2>
+          <span class="acc-balance">Saldo: S/<strong id="saldoHeader">1.25</strong></span>
+        </header>
+
+        <!-- Acordeón -->
+        <div class="acc-items">
+          <!-- Mi perfil -->
+          <article class="acc-item open">
+            <button class="acc-btn" type="button">
+              <span class="acc-ico">👤</span>
+              <span>Mi perfil</span>
+              <span class="chev">▾</span>
+            </button>
+            <div class="acc-content">
+              <form class="form">
+                <div class="grid g-2">
+                  <div class="field">
+                    <label>Nombres</label>
+                    <input type="text" value="Alessandro" />
+                  </div>
+                  <div class="field">
+                    <label>Apellidos</label>
+                    <input type="text" value="Perez" />
+                  </div>
+                  <div class="field">
+                    <label>Correo</label>
+                    <input type="email" value="alessandro@correo.com" />
+                  </div>
+                  <div class="field">
+                    <label>Documento</label>
+                    <input type="text" value="DNI 12345678" />
+                  </div>
+                </div>
+                <div class="actions-row">
+                  <button class="btn btn-dark" type="button">Actualizar datos</button>
+                </div>
+              </form>
+            </div>
+          </article>
+
+          <!-- Retirar mis premios -->
+<article class="acc-item" id="bloque-retiro">
+  <button class="acc-btn" type="button">
+    <span class="acc-ico">💳</span>
+    <span>Retirar mis premios</span>
+    <span class="chev">▾</span>
+  </button>
+
+  <div class="acc-content">
+    <!-- Info de premios disponibles -->
+    <p class="hint">
+      Premios disponibles para retirar:
+      <strong>S/ <span id="premiosDisponibles">50.00</span></strong>
+    </p>
+
+    <form class="form" id="formRetiro" onsubmit="return false">
+      <div class="grid g-2">
+        <div class="field">
+          <label for="retiroMonto">Monto a retirar (S/)</label>
+          <input type="number" id="retiroMonto" min="1" step="0.01" placeholder="Ej. 50.00" required />
+        </div>
+
+        <div class="field">
+          <label for="retiroMetodo">Método</label>
+          <div class="select">
+            <select id="retiroMetodo" required>
+              <option value="" disabled selected>Selecciona</option>
+              <option value="banco">Cuenta bancaria (CCI)</option>
+              <option value="billetera">Billetera digital</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="retiroDestino">Cuenta / Nº de billetera</label>
+        <input type="text" id="retiroDestino" placeholder="CCI o número de billetera" required />
+        <span class="hint">Verifica que el dato sea correcto. Los retiros son irreversibles.</span>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn-gold-lg" id="btnRetirar">Solicitar retiro</button>
+      </div>
+    </form>
+
+    <!-- Estado y comprobantes -->
+    <div class="withdraw-status" id="retiroMsg"></div>
+
+    <div class="tickets-list" id="listaRetiros"></div>
+  </div>
+</article>
+
+          <!-- Últimas jugadas -->
+          <article class="acc-item">
+            <button class="acc-btn" type="button">
+              <span class="acc-ico">🗂️</span>
+              <span>Últimas jugadas</span>
+              <span class="chev">▾</span>
+            </button>
+            <div class="acc-content">
+              <div class="tickets-list">
+                <div class="ticket"><strong>INKA-120345</strong><br>Sorteo online · Números: 02, 11, 17, 25, 34, 41</div>
+                <div class="ticket"><strong>BINGO-998712</strong><br>Bingo · Cartón #21 · 10/10/2025</div>
+                <div class="ticket"><strong>SLOT-431220</strong><br>Tragamonedas · 🍒 🍒 💎 · Premio S/2.00</div>
+              </div>
+              <div class="actions-row">
+                <a class="btn btn-dark" href="historial.html">Ver historial completo</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Cargar saldo -->
+          <article class="acc-item">
+            <button class="acc-btn" type="button">
+              <span class="acc-ico">➕</span>
+              <span>Cargar saldo</span>
+              <span class="chev">▾</span>
+            </button>
+            <div class="acc-content">
+              <form class="form">
+                <div class="grid g-2">
+                  <div class="field">
+                    <label>Monto (S/)</label>
+                    <input type="number" min="1" value="20.00" />
+                  </div>
+                  <div class="field">
+                    <label>Método de pago</label>
+                    <div class="select">
+                      <select>
+                        <option>Tarjeta</option>
+                        <option>Yape/Plin</option>
+                        <option>Transferencia</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div class="actions-row">
+                  <a class="btn-gold-lg" href="cargarsaldo.html">Ir a pagar</a>
+                </div>
+              </form>
+            </div>
+          </article>
+
+          <!-- Movimientos -->
+          <article class="acc-item">
+            <button class="acc-btn" type="button">
+              <span class="acc-ico">🔁</span>
+              <span>Movimientos</span>
+              <span class="chev">▾</span>
+            </button>
+            <div class="acc-content">
+              <p class="hint">Consulta todos tus ingresos, recargas y retiros.</p>
+              <a class="btn btn-dark" href="historialtransacciones.html">Ver movimientos</a>
+            </div>
+          </article>
+
+          <!-- Movimiento de bono -->
+          <article class="acc-item">
+            <button class="acc-btn" type="button">
+              <span class="acc-ico">✨</span>
+              <span>Movimiento de bono</span>
+              <span class="chev">▾</span>
+            </button>
+            <div class="acc-content">
+              <p class="hint">Aquí aparecerán tus bonos promocionales y su uso.</p>
+            </div>
+          </article>
+
+          <!-- Jugadas gratis -->
+          <article class="acc-item">
+            <button class="acc-btn" type="button">
+              <span class="acc-ico">🎁</span>
+              <span>Jugadas gratis</span>
+              <span class="chev">▾</span>
+            </button>
+            <div class="acc-content">
+              <p class="hint">Canjea tus jugadas gratis disponibles.</p>
+              <button class="btn btn-dark" type="button">Canjear</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Columna derecha: promos -->
+      <aside class="promo-column">
+
+        <img src="imagenes/CASINO-ONLINE-MERIDIANBET.jpg" alt="Promo 1" />
+        <img src="imagenes/tipos-jogos-bingo.jpg" alt="Promo 2" />
+        <img src="imagenes/20240828162215_ff.jpg" alt="Promo 3" />
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    © 2025 INKALOTO — Mi cuenta.
+  </footer>
+
+  <!-- JS mínimo: acordeón + sincronizar saldo del header -->
+<script>
+    
+        document.getElementById('userMenu')?.addEventListener('change', e=>{
+      const url = e.target.value;
+      if (!url || !url.endsWith('.html') && !url.includes('.html#')) return;
+      location.href = url;
+    });
+    
+    // Si viene con #bloque-retiro, abre la sección y hace scroll suave
+    (function(){
+      if (location.hash === '#bloque-retiro') {
+        const item = document.getElementById('bloque-retiro');
+        if (item) {
+          item.classList.add('open'); // tu acordeón usa la clase "open"
+          // si tienes botón .acc-btn, podrías simular click:
+          // item.querySelector('.acc-btn')?.click();
+          setTimeout(()=> item.scrollIntoView({behavior:'smooth', block:'start'}), 50);
+        }
+      }
+    })();
+
+/* ========== Utils ========== */
+const toNum = v => Number.parseFloat(String(v).replace(',', '.')) || 0;
+const fix2  = n => Number(n).toFixed(2);
+
+/* ========== Storage keys ========== */
+const LS_SALDO   = 'inkaloto_saldo';
+const LS_PREMIOS = 'inkaloto_premios';
+const LS_PERFIL  = 'inkaloto_perfil';
+const LS_RETIROS = 'inkaloto_retiros';
+
+/* ========== Refs globales ========== */
+const saldoTopEl   = document.getElementById('saldoActual');   // Topbar
+const saldoCardEl  = document.getElementById('saldoHeader');   // Título card
+
+// --- Perfil (primer acordeón) ---
+const perfilItem   = document.querySelector('.acc-items .acc-item'); // el 1ro = "Mi perfil"
+const perfilForm   = perfilItem?.querySelector('form');
+const perfilInputs = perfilForm ? perfilForm.querySelectorAll('input') : [];
+const btnPerfilUpd = perfilForm ? perfilForm.querySelector('button.btn.btn-dark') : null;
+
+// --- Retiro (bloque que ya tienes) ---
+const premDispEl   = document.getElementById('premiosDisponibles');
+const montoEl      = document.getElementById('retiroMonto');
+const metodoEl     = document.getElementById('retiroMetodo');
+const destinoEl    = document.getElementById('retiroDestino');
+const btnRetirar   = document.getElementById('btnRetirar');
+const msgEl        = document.getElementById('retiroMsg');
+const listaRetiros = document.getElementById('listaRetiros');
+
+/* ========== Saldo y Premios ========== */
+function getSaldo(){
+  return toNum(saldoTopEl?.textContent);
+}
+function setSaldo(n){
+  const v = fix2(n);
+  if (saldoTopEl)  saldoTopEl.textContent = v;
+  if (saldoCardEl) saldoCardEl.textContent = v;
+  localStorage.setItem(LS_SALDO, v);
+}
+function getPremios(){
+  const vLs = toNum(localStorage.getItem(LS_PREMIOS));
+  if (vLs || vLs === 0) return vLs;
+  return toNum(premDispEl?.textContent); // primer valor del HTML
+}
+function setPremios(n){
+  const v = fix2(n);
+  if (premDispEl) premDispEl.textContent = v;
+  localStorage.setItem(LS_PREMIOS, v);
+}
+
+/* ========== Perfil (CRUD local) ========== */
+function loadPerfilToUI(){
+  const data = JSON.parse(localStorage.getItem(LS_PERFIL) || '{}');
+  if (!perfilInputs || perfilInputs.length < 4) return;
+  // Orden actual en tu HTML: Nombres, Apellidos, Correo, Documento
+  if (data.nombres)   perfilInputs[0].value = data.nombres;
+  if (data.apellidos) perfilInputs[1].value = data.apellidos;
+  if (data.correo)    perfilInputs[2].value = data.correo;
+  if (data.doc)       perfilInputs[3].value = data.doc;
+}
+function savePerfilFromUI(){
+  if (!perfilInputs || perfilInputs.length < 4) return false;
+  const payload = {
+    nombres:   (perfilInputs[0].value || '').trim(),
+    apellidos: (perfilInputs[1].value || '').trim(),
+    correo:    (perfilInputs[2].value || '').trim(),
+    doc:       (perfilInputs[3].value || '').trim(),
+    updatedAt: new Date().toISOString()
+  };
+  localStorage.setItem(LS_PERFIL, JSON.stringify(payload));
+  return true;
+}
+
+/* ========== Retiros (persistencia) ========== */
+function pushRetiro(item){
+  const arr = JSON.parse(localStorage.getItem(LS_RETIROS) || '[]');
+  arr.unshift(item);
+  localStorage.setItem(LS_RETIROS, JSON.stringify(arr));
+  renderRetiros();
+}
+function renderRetiros(){
+  if (!listaRetiros) return;
+  const arr = JSON.parse(localStorage.getItem(LS_RETIROS) || '[]');
+  listaRetiros.innerHTML = arr.map(r => `
+    <div class="ticket">
+      <strong>${r.codigo}</strong><br>
+      Monto: S/ ${fix2(r.monto)}<br>
+      Método: ${r.metodoLabel}<br>
+      Destino: ${r.destino}<br>
+      Estado: <em>${r.estado}</em> — ${r.fecha}
+    </div>
+  `).join('');
+}
+
+/* ========== Init (cargar saldos/perfil/listas) ========== */
+(function init(){
+  const s = toNum(localStorage.getItem(LS_SALDO));
+  if (!isNaN(s) && s > 0){
+    setSaldo(s);
+  } else {
+    // sincroniza el saldo del título con el de la topbar al primer load
+    setSaldo(getSaldo());
+  }
+  setPremios(getPremios());
+  loadPerfilToUI();
+  renderRetiros();
+})();
+
+/* ========== Listeners ========== */
+// Acordeón
+document.querySelectorAll('.acc-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    btn.closest('.acc-item').classList.toggle('open');
+  });
+});
+
+// Actualizar datos (perfil)
+btnPerfilUpd?.addEventListener('click', ()=>{
+  const ok = savePerfilFromUI();
+  if (ok){
+    // Pequeña notificación visual reutilizando la zona de "Mi perfil"
+    const info = document.createElement('div');
+    info.className = 'withdraw-status';
+    info.textContent = '✅ Datos actualizados correctamente.';
+    perfilForm.appendChild(info);
+    setTimeout(()=>info.remove(), 2500);
+  }
+});
+
+// Retiro (valida TODO, descuenta de saldo y de premios disponibles)
+btnRetirar?.addEventListener('click', (e)=>{
+  e.preventDefault();
+  if (msgEl) msgEl.textContent = '';
+
+  const monto   = Math.max(0, toNum(montoEl.value));
+  const metodo  = metodoEl.value;
+  const destino = (destinoEl.value || '').trim();
+
+  // Validaciones de formulario
+  if (!monto || monto < 1){
+    msgEl.textContent = 'Ingresa un monto válido (mínimo S/ 1.00).';
+    return;
+  }
+  if (!metodo){
+    msgEl.textContent = 'Selecciona un método de retiro.';
+    return;
+  }
+  if (!destino || destino.length < 8){
+    msgEl.textContent = 'Ingresa un destino válido (CCI o billetera).';
+    return;
+  }
+
+  // Validar saldo y premios disponibles
+  const saldo   = getSaldo();
+  const premios = getPremios();
+
+  if (monto > saldo){
+    msgEl.textContent = `Saldo insuficiente. Saldo actual: S/ ${fix2(saldo)}`;
+    return;
+  }
+  if (monto > premios){
+    msgEl.textContent = `El monto supera tus premios disponibles (S/ ${fix2(premios)}).`;
+    return;
+  }
+
+  // Descontar de ambos saldos
+  setSaldo(saldo - monto);
+  setPremios(premios - monto);
+
+  // Generar comprobante
+  const codigo = 'RET-' + Date.now().toString().slice(-6);
+  const metodoLabel = metodo === 'banco' ? 'Cuenta bancaria' : 'Billetera digital';
+  const fecha = new Date().toLocaleString();
+
+  pushRetiro({ codigo, monto, metodo, metodoLabel, destino, fecha, estado: 'Solicitado' });
+
+  // Limpiar y notificar
+  montoEl.value = '';
+  metodoEl.value = '';
+  destinoEl.value = '';
+  msgEl.textContent = `✅ Retiro registrado: ${codigo}. Se procesará en breve.`;
+});
+
+// Menú de usuario (navegación simple)
+document.getElementById('userMenu')?.addEventListener('change', e=>{
+  const url = e.target.value;
+  if (url && url.endsWith('.html')) location.href = url;
+});
+</script>
+</body>
+</html>

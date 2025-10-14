@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/ClientSide/html.html to edit this template
+-->
+<html>
+    <head>
+        <title>TODO supply a title</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="css/style.css" rel="stylesheet" type="text/css"/>
+    </head>
+<body>
+  <!-- Header -->
+  <header class="topbar">
+    <div class="container">
+      <div class="brand">INKALOTO</div>
+      <nav class="actions">
+        <a class="btn btn-dark" href="#">Iniciar sesión</a>
+        <a class="btn btn-gold" href="#">Regístrate</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="split">
+    <!-- Lado imagen (cambia la ruta a tu foto) -->
+    <section class="hero" role="img" aria-label="Máquinas tragamonedas y ambiente de casino">
+      <img src="imagenes/toma15-768x1024.jpg" alt="" />
+    </section>
+
+    <!-- Lado formulario -->
+    <section class="panel">
+      <div class="panel-inner">
+        <h1>
+          ¡Regístrate y obtén un bono de <span class="accent">S/30</span> con tu primera recarga!
+        </h1>
+
+        <form class="form" action="#" method="post" novalidate>
+          <div class="grid g-2">
+            <div class="field">
+              <label for="nombres">Nombres</label>
+              <input id="nombres" name="nombres" type="text" placeholder="Nombres" required>
+            </div>
+
+            <div class="field">
+              <label for="apellidos">Apellidos</label>
+              <input id="apellidos" name="apellidos" type="text" placeholder="Apellidos" required>
+            </div>
+          </div>
+
+          <div class="grid g-2">
+            <div class="field">
+              <label for="tipoDoc">Tipo de documento</label>
+              <div class="select">
+                <select id="tipoDoc" name="tipoDoc" required>
+                  <option value="" hidden>Selecciona</option>
+                  <option>DNI</option>
+                  <option>CE</option>
+                  <option>Pasaporte</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="numDoc">N° de documento</label>
+              <input id="numDoc" name="numDoc" type="text" inputmode="numeric" minlength="8" maxlength="12"
+                     placeholder="N° de documento" required>
+            </div>
+          </div>
+
+          <div class="grid g-2">
+            <div class="field">
+              <label for="fnac">Fecha de nacimiento</label>
+              <!-- 18 años respecto a 2025-10-11 -->
+              <input id="fnac" name="fnac" type="date" max="2007-10-11" required>
+              <small class="hint">Debes ser mayor de 18 años.</small>
+            </div>
+
+            <div class="field">
+              <label for="genero">Género</label>
+              <div class="select">
+                <select id="genero" name="genero" required>
+                  <option value="" hidden>Selecciona</option>
+                  <option>Femenino</option>
+                  <option>Masculino</option>
+                  <option>Prefiero no decirlo</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid g-2">
+            <div class="field">
+              <label for="correo">Correo</label>
+              <input id="correo" name="correo" type="email" placeholder="ejemplo@correo.com" required>
+            </div>
+
+            <div class="field code-pair">
+              <label for="codigoCorreo">Código (correo)</label>
+              <div class="code-row">
+                <button type="button" class="btn btn-dark">Generar código de correo</button>
+                <input id="codigoCorreo" name="codigoCorreo" type="text" placeholder="Código">
+              </div>
+            </div>
+          </div>
+
+          <div class="grid g-2">
+            <div class="field">
+              <label for="pass">Contraseña</label>
+              <input id="pass" name="pass" type="password" placeholder="Ingresa una contraseña" minlength="8" required>
+            </div>
+
+            <div class="field">
+              <label for="pass2">Confirmar contraseña</label>
+              <input id="pass2" name="pass2" type="password" placeholder="Confirmar contraseña" minlength="8" required>
+            </div>
+          </div>
+
+          <div class="grid g-2">
+            <div class="field">
+              <label for="departamento">Departamento</label>
+              <div class="select">
+                <select id="departamento" name="departamento" required>
+                  <option value="" hidden>Selecciona</option>
+                  <option>Arequipa</option>
+                  <option>Lima</option>
+                  <option>Cusco</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="provincia">Provincia</label>
+              <div class="select">
+                <select id="provincia" name="provincia" required>
+                  <option value="" hidden>Selecciona</option>
+                  <option>Arequipa</option>
+                  <option>Camaná</option>
+                  <option>Islay</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid g-2">
+            <div class="field">
+              <label for="celular">Celular</label>
+              <input id="celular" name="celular" type="tel" inputmode="numeric" minlength="9" maxlength="9"
+                     placeholder="9XXXXXXXX" required>
+            </div>
+
+            <div class="field code-pair">
+              <label for="codigoCel">Código (celular)</label>
+              <div class="code-row">
+                <button type="button" class="btn btn-dark">Generar código celular</button>
+                <input id="codigoCel" name="codigoCel" type="text" placeholder="Código">
+              </div>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button class="btn btn-gold-lg" type="submit">Registrar</button>
+          </div>
+
+          <p class="terms">
+            Al registrarte aceptas los <a href="#">Términos y Condiciones</a> y la
+            <a href="#">Política de Privacidad</a>.
+          </p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    © 2025 Inkaloto. Todos los derechos reservados.
+  </footer>
+</body>
+</html>

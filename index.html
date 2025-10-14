@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
+-->
+<html>
+    <head>
+        <title>TODO supply a title</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+               <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+        <link href="css/style.css" rel="stylesheet" type="text/css"/>
+    </head>
+<body>
+
+  <!-- Barra superior -->
+ <header class="topbar">
+  <div class="container nav-slim">
+    <a href="index.html" class="brand">INKALOTO</a>
+
+    <div class="nav-slim-right">
+             <a href="login.html" class="btn btn-dark">Iniciar sesión</a>
+       <!-- Botón de notificaciones -->
+        <a href="notificaciones.html" class="notif-icon" title="Notificaciones">
+          🔔
+          <span id="notifCount" class="notif-badge">0</span>
+        </a> 
+      <a href="cargarsaldo.html" class="btn btn-dark pill">+ Cargar saldo</a>
+
+      <span class="balance-mini">S/ <strong id="saldoActual">30.00</strong></span>
+
+        <div class="select user-select">
+          <select id="userMenu">
+            <option selected>Usuario</option>
+            <option value="micuenta.html">Mi cuenta</option>
+            <option value="historialtransacciones.html">Movimientos</option>
+            <option value="historialjugada.html">Historial de jugadas</option>
+            <option value="historialpremios.html">Premios</option>
+            <option value="notificaciones.html">Notificaciones</option>
+            <!-- Enlaza directo a la sección de retiro en Mi cuenta -->
+            <option value="micuenta.html#bloque-retiro">Retirar premios</option>
+            <option value="logout.html">Cerrar sesión</option>
+          </select>
+        </div>
+    </div>
+  </div>
+</header>
+
+  <!-- Banner principal -->
+  <section class="banner">
+     
+    <img src="imagenes/banner-tga-vibra.png" alt="Promociones INKALOTO">
+  </section>
+
+  <!-- Juegos principales -->
+  <section class="games">
+    <div class="games-container">
+      
+      <!-- Bingo -->
+      <article class="game">
+        <h2>BINGO EN LÍNEA</h2>
+        <img src="imagenes/tipos-jogos-bingo.jpg" alt="Bingo en línea">
+        <a href="bingoenlinea.html" class="btn btn-gold">Jugar Bingo</a>
+      </article>
+
+      <!-- Sorteo -->
+      <article class="game">
+        <h2>SORTEO ONLINE</h2>
+        <img src="imagenes/20240828162215_ff.jpg" alt="Sorteo online">
+        <a href="sorteoenlinea.html" class="btn btn-gold">Comprar boleto</a>
+      </article>
+
+      <!-- Tragamonedas -->
+      <article class="game">
+        <h2>TRAGAMONEDAS</h2>
+        <img src="imagenes/CASINO-ONLINE-MERIDIANBET.jpg" alt="Tragamonedas">
+        <a href="tragamonedas.html" class="btn btn-gold">Jugar ahora</a>
+      </article>
+
+    </div>
+  </section>
+
+  <footer class="footer">
+    © 2025 INKALOTO — Página principal.
+  </footer>
+  <script>
+      
+    document.getElementById('userMenu')?.addEventListener('change', e=>{
+      const url = e.target.value;
+      if (!url || !url.endsWith('.html') && !url.includes('.html#')) return;
+      location.href = url;
+    });
+    
+    // Si viene con #bloque-retiro, abre la sección y hace scroll suave
+    (function(){
+      if (location.hash === '#bloque-retiro') {
+        const item = document.getElementById('bloque-retiro');
+        if (item) {
+          item.classList.add('open'); // tu acordeón usa la clase "open"
+          // si tienes botón .acc-btn, podrías simular click:
+          // item.querySelector('.acc-btn')?.click();
+          setTimeout(()=> item.scrollIntoView({behavior:'smooth', block:'start'}), 50);
+        }
+      }
+    })();
+
+  /* === Actualiza contador de notificaciones === */
+  (function(){
+    const LS_NOTIFS = 'inkaloto_notificaciones';
+    const badge = document.getElementById('notifCount');
+    if (!badge) return;
+
+    const arr = JSON.parse(localStorage.getItem(LS_NOTIFS) || '[]');
+    const sinLeer = arr.filter(n => !n.leido).length;
+    badge.textContent = sinLeer;
+    badge.style.display = sinLeer > 0 ? 'inline-block' : 'none';
+  })();
+</script>
+</body>
+</html>

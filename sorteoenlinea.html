@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/ClientSide/html.html to edit this template
+-->
+<html>
+    <head>
+        <title>TODO supply a title</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="css/style.css" rel="stylesheet" type="text/css"/>
+    </head>
+<body>
+  <!-- Barra superior -->
+ <header class="topbar">
+  <div class="container nav-slim">
+    <a href="index.html" class="brand">INKALOTO</a>
+
+    <div class="nav-slim-right">
+       <!-- Botón de notificaciones -->
+        <a href="notificaciones.html" class="notif-icon" title="Notificaciones">
+          🔔
+          <span id="notifCount" class="notif-badge">0</span>
+        </a> 
+      <a href="cargarsaldo.html" class="btn btn-dark pill">+ Cargar saldo</a>
+
+      <span class="balance-mini">S/ <strong id="saldoActual">30.00</strong></span>
+
+        <div class="select user-select">
+          <select id="userMenu">
+            <option selected>Usuario</option>
+            <option value="micuenta.html">Mi cuenta</option>
+            <option value="historialtransacciones.html">Movimientos</option>
+            <option value="historialjugada.html">Historial de jugadas</option>
+            <option value="historialpremios.html">Premios</option>
+            <option value="notificaciones.html">Notificaciones</option>
+            <!-- Enlaza directo a la sección de retiro en Mi cuenta -->
+            <option value="micuenta.html#bloque-retiro">Retirar premios</option>
+            <option value="logout.html">Cerrar sesión</option>
+          </select>
+        </div>
+    </div>
+  </div>
+</header>
+
+  <!-- Panel de sorteo -->
+  <main class="panel">
+    <div class="panel-inner">
+      <h1>Sorteo <span class="accent">en línea</span></h1>
+      <p class="hint">Selecciona tus números o genera boletos automáticos y participa en el próximo sorteo.</p>
+
+      <!-- RF04 - Compra de boletos -->
+      <form class="form" id="formSorteo" onsubmit="return false">
+        <div class="grid g-2">
+          <div class="field">
+            <label>Tipo de sorteo</label>
+            <div class="select">
+              <select id="tipoSorteo">
+                <option value="diario">Sorteo Diario</option>
+                <option value="semanal">Sorteo Semanal</option>
+                <option value="acumulado">Súper Acumulado</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Fecha</label>
+            <input type="date" id="fechaSorteo">
+          </div>
+        </div>
+
+        <!-- RF04/05 - Números elegidos -->
+        <div class="field">
+          <label>Tus números (6 números del 1 al 45)</label>
+          <div class="nums-grid" id="numerosGrid">
+            <input type="number" min="1" max="45" placeholder="N°1">
+            <input type="number" min="1" max="45" placeholder="N°2">
+            <input type="number" min="1" max="45" placeholder="N°3">
+            <input type="number" min="1" max="45" placeholder="N°4">
+            <input type="number" min="1" max="45" placeholder="N°5">
+            <input type="number" min="1" max="45" placeholder="N°6">
+          </div>
+          <div class="actions-row">
+            <button class="btn btn-dark" type="button" id="auto">Generar automáticos</button>
+          </div>
+        </div>
+
+        <!-- RF04 - Compra -->
+        <div class="grid g-2">
+          <div class="field">
+            <label>Precio por boleto</label>
+            <div class="select">
+              <select id="precio">
+                <option value="1.00">S/ 1.00</option>
+                <option value="2.00">S/ 2.00</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Cantidad</label>
+            <input type="number" id="cantidad" min="1" value="1">
+          </div>
+        </div>
+
+        <p class="hint">Total: S/ <strong id="totalCompra">1.00</strong></p>
+        <div class="actions-row">
+          <button class="btn-gold-lg" id="btnComprar">Comprar boleto</button>
+        </div>
+      </form>
+
+      <!-- RF05 - Boletos digitales -->
+      <section class="tickets" id="boletos">
+        <h2 class="accent">Boletos digitales generados</h2>
+        <div id="listaBoletos" class="tickets-list"></div>
+      </section>
+
+      <!-- RF07/08 - Sorteo automático y resultados -->
+      <section class="results">
+        <h2 class="accent">Resultados del último sorteo</h2>
+        <div id="resultados" class="resultados">
+          <p>Aún no se ha ejecutado ningún sorteo.</p>
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-dark" id="btnEjecutar">Ejecutar sorteo</button>
+        </div>
+      </section>
+
+      <!-- RF09 - Notificación -->
+      <div class="bingo-status" id="notificacion"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    © 2025 INKALOTO — Sorteo en línea.
+  </footer>
+
+ </body> 
+<script>
+        document.getElementById('userMenu')?.addEventListener('change', e=>{
+      const url = e.target.value;
+      if (!url || !url.endsWith('.html') && !url.includes('.html#')) return;
+      location.href = url;
+    });
+    
+    // Si viene con #bloque-retiro, abre la sección y hace scroll suave
+    (function(){
+      if (location.hash === '#bloque-retiro') {
+        const item = document.getElementById('bloque-retiro');
+        if (item) {
+          item.classList.add('open'); // tu acordeón usa la clase "open"
+          // si tienes botón .acc-btn, podrías simular click:
+          // item.querySelector('.acc-btn')?.click();
+          setTimeout(()=> item.scrollIntoView({behavior:'smooth', block:'start'}), 50);
+        }
+      }
+    })();
+
+    const num = v => Number.parseFloat(v) || 0;
+    const fix2 = n => Number(n).toFixed(2);
+
+    const saldoView = document.getElementById('saldoActual');
+    const selPrecio = document.getElementById('precio');
+    const inpCant = document.getElementById('cantidad');
+    const totalCompra = document.getElementById('totalCompra');
+    const btnComprar = document.getElementById('btnComprar');
+    const btnAuto = document.getElementById('auto');
+    const grid = document.querySelectorAll('#numerosGrid input');
+    const boletosList = document.getElementById('listaBoletos');
+    const btnEjecutar = document.getElementById('btnEjecutar');
+    const resultados = document.getElementById('resultados');
+    const notificacion = document.getElementById('notificacion');
+
+    let boletos = [];
+
+    function actualizarTotal(){
+      const p = num(selPrecio.value);
+      const c = Math.max(1, num(inpCant.value));
+      inpCant.value = c;
+      totalCompra.textContent = fix2(p * c);
+    }
+    selPrecio.addEventListener('change', actualizarTotal);
+    inpCant.addEventListener('input', actualizarTotal);
+
+    // RF04 - Compra
+    btnComprar.addEventListener('click', ()=>{
+      const saldo = num(saldoView.textContent);
+      const total = num(selPrecio.value) * num(inpCant.value);
+      if(saldo < total){
+        alert('Saldo insuficiente');
+        return;
+      }
+      saldoView.textContent = fix2(saldo - total);
+
+      // RF05 - Generar código único
+      const cod = 'INKA-' + Date.now().toString().slice(-6);
+      const nums = Array.from(grid).map(i=>i.value || '-').join(', ');
+      boletos.push({cod, nums});
+      renderBoletos();
+      notificacion.textContent = `🎟️ Boleto ${cod} registrado con éxito.`;
+    });
+
+    function renderBoletos(){
+      boletosList.innerHTML = boletos.map(b=>
+        `<div class="ticket"><strong>${b.cod}</strong><br>Números: ${b.nums}</div>`
+      ).join('');
+    }
+
+    // RF07 - Ejecutar sorteo aleatorio
+    btnEjecutar.addEventListener('click', ()=>{
+      const ganadores = [];
+      const set = new Set();
+      while(set.size < 6) set.add(Math.floor(Math.random()*45)+1);
+      const arr = Array.from(set);
+      resultados.innerHTML = `<p>Números ganadores: <strong>${arr.join(', ')}</strong></p>`;
+
+      boletos.forEach(b=>{
+        const aciertos = b.nums.split(', ').filter(n => arr.includes(+n)).length;
+        if(aciertos >= 3) ganadores.push(b.cod);
+      });
+
+      if(ganadores.length){
+        notificacion.textContent = `🎉 ¡Felicitaciones! Boletos ganadores: ${ganadores.join(', ')}`;
+      } else {
+        notificacion.textContent = `Sin ganadores esta vez.`;
+      }
+    });
+
+    // RF08 - Publicación inmediata (en la misma vista)
+    document.addEventListener('DOMContentLoaded', actualizarTotal);
+
+    // RF09 - Navegación usuario
+    document.getElementById('userMenu')?.addEventListener('change', e=>{
+      const url = e.target.value; if(url && url.endsWith('.html')) location.href = url;
+    });
+
+    // RF04 - Generar automáticos
+    btnAuto.addEventListener('click', ()=>{
+      const set = new Set();
+      while(set.size < 6) set.add(Math.floor(Math.random()*45)+1);
+      const arr = Array.from(set);
+      grid.forEach((i,idx)=>i.value=arr[idx]);
+    });
+  </script>
+</html>

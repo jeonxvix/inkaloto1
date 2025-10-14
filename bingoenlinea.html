@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/ClientSide/html.html to edit this template
+-->
+<html>
+    <head>
+        <title>TODO supply a title</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="css/style.css" rel="stylesheet" type="text/css"/>
+    </head>
+<body>
+
+  <!-- Barra superior -->
+ <header class="topbar">
+  <div class="container nav-slim">
+    <a href="index.html" class="brand">INKALOTO</a>
+
+    <div class="nav-slim-right">
+       <!-- Botón de notificaciones -->
+        <a href="notificaciones.html" class="notif-icon" title="Notificaciones">
+          🔔
+          <span id="notifCount" class="notif-badge">0</span>
+        </a> 
+      <a href="cargarsaldo.html" class="btn btn-dark pill">+ Cargar saldo</a>
+
+      <span class="balance-mini">S/ <strong id="saldoActual">30.00</strong></span>
+
+        <div class="select user-select">
+          <select id="userMenu">
+            <option selected>Usuario</option>
+            <option value="micuenta.html">Mi cuenta</option>
+            <option value="historialtransacciones.html">Movimientos</option>
+            <option value="historialjugada.html">Historial de jugadas</option>
+            <option value="historialpremios.html">Premios</option>
+            <option value="notificaciones.html">Notificaciones</option>
+            <!-- Enlaza directo a la sección de retiro en Mi cuenta -->
+            <option value="micuenta.html#bloque-retiro">Retirar premios</option>
+            <option value="logout.html">Cerrar sesión</option>
+          </select>
+        </div>
+    </div>
+  </div>
+</header>
+  <!-- Contenido -->
+  <main class="panel">
+    <div class="panel-inner">
+      <h1>Bingo <span class="accent">en línea</span></h1>
+      <p class="hint">Compra tu cartón y juega. Marca automáticamente cuando salga tu número.</p>
+
+      <!-- Controles de compra (mock) -->
+      <form class="form" id="formCompra" action="#" onsubmit="return false">
+        <div class="grid g-2">
+          <div class="field">
+            <label for="precio">Precio por cartón</label>
+            <div class="select">
+              <select id="precio">
+                <option value="1.00">S/ 1.00</option>
+                <option value="2.00">S/ 2.00</option>
+                <option value="5.00">S/ 5.00</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cantidad">Cantidad</label>
+            <input type="number" id="cantidad" min="1" value="1" />
+          </div>
+        </div>
+          
+<p class="hint">Total: S/ <strong id="totalCompra">1.00</strong></p>
+
+        <div class="actions-row">
+          <button class="btn btn-gold" id="btnGenerar">Comprar y generar cartón</button>
+        </div>
+      </form>
+
+      <!-- Mesa de juego -->
+      <div class="draw-info">
+        Extraídas: <strong id="bolasCount">0</strong>/<strong id="bolasMax">30</strong>
+      </div>
+      
+      <section class="bingo-wrap">
+        <div class="bingo-card" id="card" aria-label="Cartón de bingo">
+          <!-- Títulos -->
+          <div class="bingo-head">B</div>
+          <div class="bingo-head">I</div>
+          <div class="bingo-head">N</div>
+          <div class="bingo-head">G</div>
+          <div class="bingo-head">O</div>
+          <!-- Celdas 5x5 se inyectan por JS -->
+        </div>
+
+
+        <div class="bingo-controls">
+          <div class="now-number">
+            Último número: <strong id="ultimoNum">—</strong>
+          </div>
+
+          <div class="actions-row">
+            <button class="btn btn-dark" id="btnSacar" disabled>Sacar número</button>
+            <button class="btn btn-dark" id="btnNuevo">Reiniciar</button>
+          </div>
+
+          <div class="bingo-list">
+            <p class="hint">Números salidos</p>
+            <div id="listaNumeros" class="nums"></div>
+          </div>
+
+          <div class="bingo-status" id="estadoJuego" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <p class="terms">
+        Nota: Esta es una simulación de UI. En producción, la extracción de números la controla el servidor.
+      </p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    © 2025 INKALOTO — Compra de boletos en línea.
+  </footer>
+</body>
+
+<script>
+        document.getElementById('userMenu')?.addEventListener('change', e=>{
+      const url = e.target.value;
+      if (!url || !url.endsWith('.html') && !url.includes('.html#')) return;
+      location.href = url;
+    });
+    
+    // Si viene con #bloque-retiro, abre la sección y hace scroll suave
+    (function(){
+      if (location.hash === '#bloque-retiro') {
+        const item = document.getElementById('bloque-retiro');
+        if (item) {
+          item.classList.add('open'); // tu acordeón usa la clase "open"
+          // si tienes botón .acc-btn, podrías simular click:
+          // item.querySelector('.acc-btn')?.click();
+          setTimeout(()=> item.scrollIntoView({behavior:'smooth', block:'start'}), 50);
+        }
+      }
+    })();
+
+  /* =================== Configuración =================== */
+  const MAX_BOLAS = 30; // Límite de bolas por ronda (ajústalo a tu gusto)
+
+  /* =================== Utilidades =================== */
+  const num  = v => Number.parseFloat(String(v).replace(',', '.')) || 0;
+  const fix2 = n => Number(n).toFixed(2);
+
+  /* =================== Referencias del DOM =================== */
+  const cardEl        = document.getElementById('card');
+  const btnGenerar    = document.getElementById('btnGenerar');
+  const btnSacar      = document.getElementById('btnSacar');
+  const btnNuevo      = document.getElementById('btnNuevo');
+  const ultimoNum     = document.getElementById('ultimoNum');
+  const listaNumeros  = document.getElementById('listaNumeros');
+  const estado        = document.getElementById('estadoJuego');
+
+  // Compra / saldo
+  const selPrecio     = document.getElementById('precio');
+  const inpCant       = document.getElementById('cantidad');
+  const totalCompra   = document.getElementById('totalCompra');
+  const saldoView     = document.getElementById('saldoActual');
+
+  // Límite de bolas
+  const bolasCountEl  = document.getElementById('bolasCount');
+  const bolasMaxEl    = document.getElementById('bolasMax');
+
+  // Menú de usuario (opcional)
+  const userMenuSel   = document.getElementById('userMenu');
+
+  /* =================== Estado del juego =================== */
+  let pool = [];   // Números restantes (1..75)
+  let drawn = [];  // Números ya extraídos (orden inverso: último primero)
+
+  /* =================== Helper: elegir únicos =================== */
+  function pickUnique(arr, count){
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a.slice(0, count);
+  }
+
+  /* =================== Generar cartón =================== */
+  function generarCarton(){
+    if (!cardEl) return;
+
+    // Eliminar celdas previas (dejar encabezados B I N G O que ya están en el HTML)
+    cardEl.querySelectorAll('.bingo-cell').forEach(n => n.remove());
+
+    // Rangos por columna (B=1..15, I=16..30, N=31..45, G=46..60, O=61..75)
+    const ranges = [
+      Array.from({length:15}, (_,i)=> i+1),
+      Array.from({length:15}, (_,i)=> i+16),
+      Array.from({length:15}, (_,i)=> i+31),
+      Array.from({length:15}, (_,i)=> i+46),
+      Array.from({length:15}, (_,i)=> i+61)
+    ];
+    const colsNums = ranges.map(r => pickUnique(r, 5));
+
+    // Construir celdas 5x5
+    for (let r = 0; r < 5; r++){
+      for (let c = 0; c < 5; c++){
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'bingo-cell';
+
+        if (r === 2 && c === 2){
+          cell.textContent = 'FREE';
+          cell.dataset.number = 'FREE';
+          cell.classList.add('free','marked');
+        } else {
+          const val = colsNums[c][r];
+          cell.textContent = val;
+          cell.dataset.number = String(val);
+        }
+
+        cell.addEventListener('click', () => cell.classList.toggle('marked'));
+        cardEl.appendChild(cell);
+      }
+    }
+
+    // Reset bolillero y estado
+    pool  = Array.from({length:75}, (_,i)=> i+1);
+    drawn = [];
+    if (ultimoNum)     ultimoNum.textContent = '—';
+    if (listaNumeros)  listaNumeros.innerHTML = '';
+    if (estado)        estado.textContent = '';
+    if (btnSacar)      btnSacar.disabled = false;
+
+    // Reset contador de bolas
+    if (bolasMaxEl)   bolasMaxEl.textContent = String(MAX_BOLAS);
+    if (bolasCountEl) bolasCountEl.textContent = '0';
+  }
+
+  /* =================== Validación de BINGO =================== */
+  function tieneBingo(){
+    if (!cardEl) return false;
+    const cells = [...cardEl.querySelectorAll('.bingo-cell')];
+    if (cells.length < 25) return false;
+
+    const grid = [];
+    for (let r = 0; r < 5; r++){
+      grid[r] = [];
+      for (let c = 0; c < 5; c++){
+        grid[r][c] = cells[r*5 + c].classList.contains('marked');
+      }
+    }
+
+    // Filas
+    for (let r = 0; r < 5; r++){
+      if (grid[r].every(Boolean)) return true;
+    }
+    // Columnas
+    for (let c = 0; c < 5; c++){
+      if ([0,1,2,3,4].map(r => grid[r][c]).every(Boolean)) return true;
+    }
+    // Diagonales
+    if ([0,1,2,3,4].every(i => grid[i][i])) return true;
+    if ([0,1,2,3,4].every(i => grid[i][4-i])) return true;
+
+    return false;
+  }
+
+  /* =================== Sacar número (con límite) =================== */
+  function sacarNumero(){
+    if (!btnSacar) return;
+
+    // Límite de bolas por ronda
+    if (drawn.length >= MAX_BOLAS){
+      if (estado) estado.textContent = 'Fin de ronda: se alcanzó el límite de bolas.';
+      btnSacar.disabled = true;
+      return;
+    }
+    if (pool.length === 0){
+      if (estado) estado.textContent = 'No quedan más bolas disponibles.';
+      btnSacar.disabled = true;
+      return;
+    }
+
+    // Extraer una bola aleatoria única
+    const idx = Math.floor(Math.random() * pool.length);
+    const n   = pool.splice(idx, 1)[0];
+
+    drawn.unshift(n);
+    if (ultimoNum) ultimoNum.textContent = n;
+
+    // Actualizar contador y lista
+    if (bolasCountEl) bolasCountEl.textContent = String(drawn.length);
+    if (listaNumeros) listaNumeros.innerHTML = drawn.map(x => `<span>${x}</span>`).join('');
+
+    // Marcar golpe en cartón
+    if (cardEl){
+      const hit = cardEl.querySelector(`.bingo-cell[data-number="${n}"]`);
+      if (hit) hit.classList.add('marked');
+    }
+
+    // Validar bingo
+    if (tieneBingo()){
+      if (estado) estado.textContent = '¡BINGO! 🎉';
+      btnSacar.disabled = true;
+      return;
+    }
+
+    // Si alcanzó el tope sin bingo → fin de ronda
+    if (drawn.length >= MAX_BOLAS){
+      if (estado) estado.textContent = 'Fin de ronda: sin ganador.';
+      btnSacar.disabled = true;
+    }
+  }
+
+  /* =================== Compra: total y descuento de saldo (mock) =================== */
+  function actualizarTotal(){
+    if (!selPrecio || !inpCant || !totalCompra) return;
+    const p = num(selPrecio.value);
+    const c = Math.max(1, num(inpCant.value));
+    inpCant.value = c; // normaliza
+    totalCompra.textContent = fix2(p * c);
+  }
+
+  function comprarYGenerar(e){
+    if (e) e.preventDefault();
+    if (!selPrecio || !inpCant || !saldoView) return;
+
+    const p = num(selPrecio.value);
+    const c = Math.max(1, num(inpCant.value));
+    const total = p * c;
+    const saldo = num(saldoView.textContent);
+
+    if (saldo < total){
+      alert(`Saldo insuficiente.\nSaldo: S/ ${fix2(saldo)}\nTotal: S/ ${fix2(total)}`);
+      return;
+    }
+
+    // Descontar saldo (simulación)
+    saldoView.textContent = fix2(saldo - total);
+
+    // Mensaje y generación de cartón
+    if (estado) estado.textContent = `Compra exitosa: ${c} cartón(es) por S/ ${fix2(total)}. ¡Suerte! 🍀`;
+    generarCarton();
+  }
+
+  /* =================== Listeners =================== */
+  if (btnGenerar) btnGenerar.addEventListener('click', comprarYGenerar);
+  if (btnSacar)   btnSacar.addEventListener('click', sacarNumero);
+  if (btnNuevo)   btnNuevo.addEventListener('click', generarCarton);
+
+  if (selPrecio)  selPrecio.addEventListener('change', actualizarTotal);
+  if (inpCant)    inpCant.addEventListener('input', actualizarTotal);
+
+  if (userMenuSel){
+    userMenuSel.addEventListener('change', e=>{
+      const url = e.target.value;
+      if (url && url.endsWith('.html')) location.href = url;
+    });
+  }
+
+  /* =================== Init =================== */
+  document.addEventListener('DOMContentLoaded', () => {
+    generarCarton();
+    actualizarTotal();
+  });
+</script>
+</html>

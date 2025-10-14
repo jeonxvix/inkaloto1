@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/ClientSide/html.html to edit this template
+-->
+<html>
+    <head>
+        <title>TODO supply a title</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="css/style.css" rel="stylesheet" type="text/css"/>
+    </head>
+<body>
+ <!-- Barra superior -->
+  <header class="topbar">
+    <div class="container">
+      <a href="index.html" class="brand">INKALOTO</a>
+      <div class="actions">
+        <a href="login.html" class="btn btn-dark">Iniciar sesión</a>
+        <a href="register.html" class="btn btn-gold">Regístrate</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="panel">
+    <div class="panel-inner login-card">
+      <h2 class="login-title">¡Bienvenido!</h2>
+
+      <form class="form" action="#" method="post">
+        <div class="grid">
+          <div class="field">
+            <label for="documento">N° de Documento</label>
+            <input type="text" id="documento" name="documento" placeholder="Ingrese su documento" required>
+          </div>
+
+          <div class="field">
+            <label for="password">Contraseña</label>
+            <input type="password" id="password" name="password" placeholder="Ingrese su contraseña" required>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button type="submit" class="btn-gold-lg">Ingresar</button>
+        </div>
+
+        <div class="terms">
+          <p>¿Eres nuevo? <a href="register.html">Regístrate aquí</a></p>
+          <p>¿Olvidaste tu usuario?<br>Recupera o cambia tu contraseña</p>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer class="footer">
+    © 2025 Inkaloto — Todos los derechos reservados.
+  </footer>
+</body>
+</html>

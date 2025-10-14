@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/ClientSide/html.html to edit this template
+-->
+<html>
+    <head>
+        <title>TODO supply a title</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="css/style.css" rel="stylesheet" type="text/css"/>
+    </head>
+<body>
+
+  <!-- Barra superior -->
+ <header class="topbar">
+  <div class="container nav-slim">
+    <a href="index.html" class="brand">INKALOTO</a>
+
+    <div class="nav-slim-right">
+       <!-- Botón de notificaciones -->
+        <a href="notificaciones.html" class="notif-icon" title="Notificaciones">
+          🔔
+          <span id="notifCount" class="notif-badge">0</span>
+        </a> 
+      <a href="cargarsaldo.html" class="btn btn-dark pill">+ Cargar saldo</a>
+
+      <span class="balance-mini">S/ <strong id="saldoActual">30.00</strong></span>
+
+        <div class="select user-select">
+          <select id="userMenu">
+            <option selected>Usuario</option>
+            <option value="micuenta.html">Mi cuenta</option>
+            <option value="historialtransacciones.html">Movimientos</option>
+            <option value="historialjugada.html">Historial de jugadas</option>
+            <option value="historialpremios.html">Premios</option>
+            <option value="notificaciones.html">Notificaciones</option>
+            <!-- Enlaza directo a la sección de retiro en Mi cuenta -->
+            <option value="micuenta.html#bloque-retiro">Retirar premios</option>
+            <option value="logout.html">Cerrar sesión</option>
+          </select>
+        </div>
+    </div>
+  </div>
+</header>
+
+  <!-- Panel principal -->
+  <main class="panel">
+    <div class="panel-inner">
+      <h1>Tragamonedas <span class="accent">en línea</span></h1>
+      <p class="hint">Haz girar los rodillos y gana premios instantáneos. Cada giro cuesta S/ 1.00.</p>
+
+      <!-- Slot machine -->
+      <div class="slot">
+        <div class="slot-display" id="reels">
+          <div class="reel" id="r1">🍒</div>
+          <div class="reel" id="r2">🍋</div>
+          <div class="reel" id="r3">🍇</div>
+        </div>
+        <div class="actions-row">
+          <button class="btn-gold-lg" id="btnJugar">🎰 Jugar</button>
+        </div>
+      </div>
+
+      <!-- Resultado -->
+      <div class="slot-result" id="resultado"></div>
+
+      <!-- Boletos digitales -->
+      <section class="tickets">
+        <h2 class="accent">Jugadas registradas</h2>
+        <div id="listaJugadas" class="tickets-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    © 2025 INKALOTO — Tragamonedas.
+  </footer>
+
+  <script>
+      
+          document.getElementById('userMenu')?.addEventListener('change', e=>{
+      const url = e.target.value;
+      if (!url || !url.endsWith('.html') && !url.includes('.html#')) return;
+      location.href = url;
+    });
+    
+    // Si viene con #bloque-retiro, abre la sección y hace scroll suave
+    (function(){
+      if (location.hash === '#bloque-retiro') {
+        const item = document.getElementById('bloque-retiro');
+        if (item) {
+          item.classList.add('open'); // tu acordeón usa la clase "open"
+          // si tienes botón .acc-btn, podrías simular click:
+          // item.querySelector('.acc-btn')?.click();
+          setTimeout(()=> item.scrollIntoView({behavior:'smooth', block:'start'}), 50);
+        }
+      }
+    })();
+
+    const saldoView   = document.getElementById('saldoActual');
+    const btnJugar    = document.getElementById('btnJugar');
+    const reels       = [document.getElementById('r1'), document.getElementById('r2'), document.getElementById('r3')];
+    const resultado   = document.getElementById('resultado');
+    const listaJugadas= document.getElementById('listaJugadas');
+
+    const simbolos = ['🍒','🍋','🍇','🍉','⭐','💎'];
+    const jugadas  = [];
+    const COSTO    = 1.00;
+
+    btnJugar.addEventListener('click', ()=>{
+      let saldo = parseFloat(saldoView.textContent);
+      if(saldo < COSTO){
+        alert('Saldo insuficiente. Recarga para seguir jugando.');
+        return;
+      }
+      saldo -= COSTO;
+      saldoView.textContent = saldo.toFixed(2);
+
+      // Animación simple
+      reels.forEach(r=>{
+        r.textContent = simbolos[Math.floor(Math.random()*simbolos.length)];
+      });
+
+      const [a,b,c] = reels.map(r=>r.textContent);
+      let mensaje = '';
+      let premio = 0;
+
+      if(a===b && b===c){
+        premio = 5.00;
+        mensaje = `🎉 ¡Triple ${a}! Ganaste S/ ${premio.toFixed(2)}.`;
+        saldo += premio;
+        saldoView.textContent = saldo.toFixed(2);
+      } else if(a===b || b===c || a===c){
+        premio = 2.00;
+        mensaje = `✨ ¡Doble coincidencia! Ganaste S/ ${premio.toFixed(2)}.`;
+        saldo += premio;
+        saldoView.textContent = saldo.toFixed(2);
+      } else {
+        mensaje = '😞 No ganaste esta vez. ¡Intenta de nuevo!';
+      }
+
+      // RF05 - Generar código único para la jugada
+      const codigo = 'SLOT-' + Date.now().toString().slice(-6);
+      jugadas.unshift({codigo, resultado:`${a} ${b} ${c}`, mensaje});
+      renderJugadas();
+
+      resultado.textContent = mensaje;
+    });
+
+    function renderJugadas(){
+      listaJugadas.innerHTML = jugadas.map(j=>
+        `<div class="ticket">
+          <strong>${j.codigo}</strong><br>
+          Resultado: ${j.resultado}<br>
+          ${j.mensaje}
+        </div>`
+      ).join('');
+    }
+
+    // Navegación usuario
+    document.getElementById('userMenu')?.addEventListener('change', e=>{
+      const url = e.target.value; if(url && url.endsWith('.html')) location.href = url;
+    });
+  </script>
+</body>
+</html>
