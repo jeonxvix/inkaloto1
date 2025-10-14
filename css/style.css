@@ -1,0 +1,581 @@
+/*
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/ClientSide/css.css to edit this template
+*/
+/* 
+    Created on : 11 oct. 2025, 20:23:04
+    Author     : ASUS
+*/
+
+:root{
+  --bg:#0b0b0d;            /* fondo negro */
+  --card:#111115;
+  --ink:#ffb800;           /* dorado amarillento */
+  --ink-strong:#ffa000;    /* acento naranja */
+  --text:#f5f5f7;
+  --muted:#6b6b76;
+  --stroke:#2a2a32;
+  --input-bg:#ffffff;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:"Poppins", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  color:var(--text);
+  background:var(--bg);
+}
+
+/* Topbar */
+.topbar{
+  border-bottom:2px solid #1f1f26;
+  background:#000;
+}
+.topbar .container{
+  max-width:1200px;
+  margin:0 auto;
+  padding:14px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.brand{
+  font-weight:800;
+  letter-spacing:.5px;
+  color:var(--ink);
+  font-size:28px;
+}
+.actions{display:flex; gap:10px}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:10px 16px; border-radius:12px; text-decoration:none; border:0;
+  font-weight:600; cursor:pointer; transition:transform .05s ease;
+}
+.btn:active{transform:translateY(1px)}
+.btn-dark{background:#16161c; color:var(--text); border:1px solid var(--stroke)}
+.btn-gold{background:var(--ink); color:#1c1200}
+.btn-gold:hover{filter:brightness(1.05)}
+
+/* Layout */
+.split{
+  display:grid;
+  grid-template-columns: 1.1fr 1fr;
+  min-height:calc(100vh - 64px);
+}
+.hero{position:relative; border-right:3px solid #2b2b33; overflow:hidden}
+.hero img{
+  width:100%; height:100%; object-fit:cover;
+  outline:3px solid #0a60ff;           /* fino borde azul como en tu captura */
+  outline-offset:-8px;
+}
+
+.panel{
+  display:flex; align-items:center; justify-content:center;
+  padding:28px 22px;
+}
+.panel-inner{
+  width:min(620px, 92vw);
+}
+.panel h1{
+  margin:0 0 18px;
+  font-size:28px; line-height:1.2; font-weight:800; color:#ffd469;
+}
+.panel .accent{color:var(--ink)}
+.hint{color:var(--muted); font-size:12px; margin-top:6px; display:block}
+
+
+/* Form */
+.form{margin-top:6px}
+.grid{display:grid; gap:14px; margin-bottom:14px}
+.g-2{grid-template-columns:1fr 1fr}
+.field{display:flex; flex-direction:column; gap:8px}
+label{font-size:13px; color:#e9e9ee}
+input, select{
+  width:100%;
+  height:46px;
+  border-radius:12px;
+  border:1px solid #e8e8ee;
+  padding:0 14px;
+  font-size:15px;
+  background:var(--input-bg);
+  color:#1c1c21;
+}
+
+input:focus, select:focus{
+  outline:none;
+  border-color:#8fb7ff;
+  box-shadow:0 0 0 3px rgba(74,131,255,.2);
+}
+
+/* === Ajuste de legibilidad en inputs === */
+input, select, textarea {
+  color: #0b0b0d !important;          /* texto más oscuro y nítido */
+  background-color: #fff;             /* fondo blanco limpio */
+  border: 1px solid #ccc;             /* borde gris sutil */
+}
+
+input::placeholder, select::placeholder, textarea::placeholder {
+  color: #8a8a92;                     /* color del placeholder gris medio */
+}
+
+input:disabled {
+  background-color: #f4f4f4;          /* los inputs desactivados se ven más grises */
+  color: #444;                        /* texto visible, pero no tan fuerte */
+}
+
+label {
+  color: #222;                        /* texto del label oscuro */
+  font-weight: 600;
+}
+
+
+/* Código en línea */
+.code-pair .code-row{
+  display:grid; grid-template-columns:1fr 160px; gap:10px;
+}
+.btn-dark{height:46px; border-radius:12px; border:1px solid var(--stroke)}
+.actions-row{margin-top:10px}
+
+.btn-gold-lg{
+  width:260px; height:48px; border-radius:12px;
+  background:linear-gradient(180deg, var(--ink), var(--ink-strong));
+  color:#1a1200; border:0; font-weight:800; letter-spacing:.3px;
+  box-shadow:0 6px 18px rgba(255,184,0,.22);
+}
+.btn-gold-lg:hover{filter:brightness(1.06)}
+
+.terms{
+  margin-top:14px; color:#cfcfd6; font-size:12.5px
+}
+.terms a{color:#ffd469; text-decoration:none}
+.terms a:hover{text-decoration:underline}
+/* ===== Estilos específicos del login ===== */
+.login-card {
+  background: #d9d9d9;
+  padding: 40px 60px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  text-align: center;
+  width: 100%;
+  max-width: 380px;
+  margin: 60px auto;
+}
+
+.login-title {
+  color: #000;
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 25px;
+}
+
+.panel {
+  background: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 70px);
+}
+
+/* ===== HOME PRINCIPAL INKALOTO ===== */
+.pill { border-radius:9999px; }
+
+/* Banner ancho */
+.banner { background:#000; border-bottom:2px solid #1f1f26; }
+.banner img {
+  width:100%;
+  height:280px;
+  object-fit:cover;
+  display:block;
+}
+
+/* Sección de juegos */
+.games {
+  background:#000;
+  padding:40px 0;
+}
+.games-container {
+  max-width:1200px;
+  margin:0 auto;
+  display:flex;
+  justify-content:space-between;
+  gap:24px;
+  flex-wrap:wrap;
+}
+.game {
+  flex:1;
+  min-width:300px;
+  text-align:center;
+  border:3px solid #7a2cff;
+  border-radius:8px;
+  padding:14px;
+  background:#111115;
+}
+.game h2 {
+  color:var(--ink);
+  font-size:20px;
+  font-weight:800;
+  margin-bottom:10px;
+}
+.game img {
+  width:100%;
+  height:220px;
+  object-fit:cover;
+  border-radius:6px;
+  margin-bottom:14px;
+}
+.game .btn {
+  display:inline-block;
+  margin-top:4px;
+}
+/* ===== Nav logueado simple ===== */
+.pill { border-radius: 9999px; }
+
+.nav-slim { display:flex; align-items:center; gap:12px; }
+.nav-slim .brand { margin-right:auto; }
+
+.nav-slim-right { display:flex; align-items:center; gap:12px; }
+
+.balance-mini{
+  background:#000; color:#fff; border:1px solid var(--stroke);
+  padding:8px 12px; border-radius:9999px; font-weight:700;
+}
+
+/* Compactar el select del usuario en la topbar */
+.user-select select{
+  height:38px;                 /* parecido a tus inputs */
+  min-width:150px;
+  border-radius:12px;
+}
+
+  .game {
+    width:90%;
+    max-width:400px;
+  }
+  .banner img { height:200px; }
+/* ===== Nav logueado simple (si ya lo tienes, omite este bloque) ===== */
+.pill { border-radius:9999px; }
+.nav-slim { display:flex; align-items:center; gap:12px; }
+.nav-slim .brand { margin-right:auto; }
+.nav-slim-right { display:flex; align-items:center; gap:12px; }
+.balance-mini{ background:#000; color:#fff; border:1px solid var(--stroke); padding:8px 12px; border-radius:9999px; font-weight:700; }
+.user-select select{ height:38px; min-width:150px; border-radius:12px; }
+
+/* ===== Bingo UI ===== */
+.bingo-wrap{
+  display:grid;
+  grid-template-columns: 1fr 280px;   /* tablero + controles */
+  gap:18px;
+  margin-top:18px;
+}
+.bingo-card{
+  display:grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-auto-rows: 70px;
+  gap:6px;
+  background:#0a0a0f;
+  border:2px solid #2a2a32;
+  padding:10px;
+  border-radius:14px;
+}
+.bingo-head{
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:22px; color:var(--ink);
+  border-bottom:2px solid #2a2a32;
+}
+.bingo-cell{
+  background:#fff; color:#1c1c21; border:1px solid #e8e8ee;
+  border-radius:12px; font-size:18px; font-weight:700;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  transition:transform .05s ease, box-shadow .15s ease, background .15s ease;
+}
+.bingo-cell:active{ transform:translateY(1px); }
+.bingo-cell.free{ background:#ffeaa6; border-color:#ffd469; color:#1c1200; }
+.bingo-cell.marked{
+  background:linear-gradient(180deg, var(--ink), var(--ink-strong));
+  color:#1a1200; border-color:#ffb800;
+  box-shadow:0 0 0 3px rgba(255,184,0,.22);
+}
+
+/* Panel lateral */
+.bingo-controls{
+  background:#111115; border:1px solid var(--stroke);
+  border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:12px;
+}
+.now-number{ font-weight:800; color:#ffd469; }
+.bingo-list .nums{ display:flex; flex-wrap:wrap; gap:6px; }
+.bingo-list .nums span{
+  background:#16161c; color:#f5f5f7; border:1px solid #2a2a32; border-radius:10px;
+  padding:6px 8px; font-size:13px;
+}
+.bingo-status{ font-weight:800; color:#ffd469; min-height:22px; }
+
+.nums-grid{
+  display:grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap:10px;
+}
+.ticket{
+  border:1px solid var(--stroke);
+  background:#111115;
+  padding:10px;
+  border-radius:10px;
+  color:#f5f5f7;
+}
+.tickets-list{ display:grid; gap:10px; margin-top:10px; }
+.resultados{
+  border:1px solid var(--stroke);
+  background:#111115;
+  padding:10px;
+  border-radius:10px;
+  color:#ffd469;
+}
+
+/* ===== Tragamonedas ===== */
+.slot{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  margin:20px 0;
+}
+.slot-display{
+  display:grid;
+  grid-template-columns:repeat(3, 100px);
+  gap:12px;
+  background:#111115;
+  padding:16px;
+  border-radius:14px;
+  border:2px solid var(--stroke);
+}
+.reel{
+  font-size:46px;
+  text-align:center;
+  background:#fff;
+  border-radius:12px;
+  height:100px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid #e8e8ee;
+}
+.slot-result{
+  margin-top:16px;
+  font-weight:800;
+  color:var(--ink);
+  text-align:center;
+}
+/* ======= Mi cuenta ======= */
+.account-page{
+  background:#fff;
+  padding:40px 0;
+  display:flex;
+  justify-content:center;
+}
+
+.account-grid{
+  width: min(1100px, 92vw);        /* centrado con ancho máximo */
+  display: grid;
+  grid-template-columns: 1.6fr 0.9fr;  /* proporción 60 / 40 */
+  gap: 32px;
+  align-items: flex-start;
+}
+
+.account-card{
+  background:#e0e0e3;
+  border-radius:14px;
+  box-shadow:0 4px 12px rgba(0,0,0,.15);
+  overflow:hidden;
+  border:1px solid #d2d2d8;
+}
+
+.acc-header{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:14px 16px;
+  background:#bdbdc1;
+  color:#1b1b1f; font-weight:800; letter-spacing:.3px;
+}
+.acc-header h2{ margin:0; font-size:18px; }
+.acc-balance{ font-weight:700; }
+
+.acc-items{ padding:14px; display:flex; flex-direction:column; gap:12px; }
+
+.acc-item{
+  background:#ededf0;
+  border:1px solid #dadade;
+  border-radius:12px;
+  overflow:hidden;
+}
+.acc-btn{
+  width:100%; background:#ededf0; color:#1c1c21;
+  border:0; display:flex; align-items:center; justify-content:space-between;
+  padding:12px 14px; font-weight:800; text-transform:uppercase;
+  cursor:pointer;
+}
+.acc-btn .acc-ico{ background:#cfcfd6; border-radius:10px; padding:6px 8px; margin-right:10px; }
+.acc-btn .chev{ opacity:.7; }
+
+.acc-content{
+  display:none; padding:12px 14px; background:#f6f6f9;
+  border-top:1px solid #dadade;
+}
+.acc-item.open .acc-content{ display:block; }
+.acc-item.open .chev{ transform:rotate(180deg); }
+
+/* Promos derecha */
+.promo-column{
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  position:sticky;
+  top:20px;          /* se mantiene visible al hacer scroll */
+}
+.promo-column img{
+  width:100%;
+  height:180px;
+  object-fit:cover;
+  border-radius:12px;
+  box-shadow:0 2px 8px rgba(0,0,0,.15);
+}
+
+/* Reutilización de listas */
+.tickets-list{ display:grid; gap:10px; }
+.ticket{
+  border:1px solid var(--stroke);
+  background:#111115;
+  color:#f5f5f7;
+  padding:10px;
+  border-radius:10px;
+}
+
+/* Responsive */
+@media (max-width: 980px){
+  .account-grid{
+    grid-template-columns:1fr;
+    width:90%;
+  }
+  .promo-column{
+    flex-direction:row;
+    overflow-x:auto;
+  }
+  .promo-column img{
+    min-width:220px;
+    height:130px;
+  }
+}
+
+.withdraw-status{
+  margin-top:10px;
+  font-weight:700;
+  color:#1a1a1a;
+}
+#bloque-retiro .ticket{
+  background:#111115;
+  color:#f5f5f7;
+}
+
+/* === Notificaciones === */
+.notif-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  text-decoration: none;
+  color: var(--text);
+  background: #16161c;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--stroke);
+  transition: background 0.2s;
+}
+.notif-icon:hover {
+  background: #22222b;
+}
+
+.notif-badge {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  background: var(--ink);
+  color: #111;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 12px;
+  padding: 0 6px;
+  line-height: 1.4;
+}
+/* ===== Notificaciones — legibilidad ===== */
+.tickets-list .ticket{
+  background:#ffffff;
+  color:#1b1b1f;                 /* texto oscuro para fondo claro */
+  border:1px solid #d7d7e2;
+  border-radius:14px;
+  padding:14px;
+}
+
+.tickets-list .ticket.unread{
+  /* resaltar no leídas con un velo dorado muy suave */
+  background:
+    linear-gradient(0deg, rgba(255,184,0,.08), rgba(255,184,0,.08)),
+    #ffffff;
+  border-color: #e7c777;
+  box-shadow: 0 2px 10px rgba(0,0,0,.06);
+}
+
+.notif-title{
+  display:flex; align-items:center; gap:6px;
+  font-weight:800;
+  color:#141417;
+  margin-bottom:6px;
+}
+.notif-ico{ font-size:18px; }
+.notif-title em{
+  font-style:normal; font-weight:700; color:#6b6b76;
+}
+.notif-msg{
+  color:#23232a;
+  line-height:1.45;
+  margin-bottom:6px;
+}
+.notif-meta{
+  font-size:12px;
+  color:var(--muted);
+}
+
+/* botón campanita: que destaque más en dark */
+.notif-icon{ box-shadow:0 2px 10px rgba(0,0,0,.25); }
+
+/* Footer */
+.footer{
+  text-align:center; color:#a1a1ad; font-size:13px;
+  padding:18px 12px; border-top:2px solid #1f1f26; background:#0a0a0f;
+}
+
+/* Responsivo */
+@media (max-width: 980px){
+  .split{grid-template-columns:1fr}
+  .hero{display:none}
+  .panel{padding:28px 16px}
+  .g-2{grid-template-columns:1fr}
+  .btn-gold-lg{width:100%}
+  .code-pair .code-row{grid-template-columns:1fr 150px}
+}
+@media (max-width: 980px){
+  .banner img{ height:200px; }
+  .games-grid{ grid-template-columns:1fr; }
+}
+@media (max-width: 900px) {
+  .games-container {
+    flex-direction:column;
+    align-items:center;
+  }
+}
+@media (max-width: 980px){
+  .bingo-wrap{ grid-template-columns:1fr; }
+  .bingo-card{ grid-auto-rows:60px; }
+}
+@media (max-width: 980px){
+  .account-grid{ grid-template-columns:1fr; }
+  .account-page{ padding:16px 0; }
+}
